@@ -49,7 +49,7 @@ a { color: inherit; text-underline-offset: .28em; }
   border-radius: .14rem;
   background: linear-gradient(135deg, var(--accent) 49%, transparent 50%);
 }
-.wordmark-detail, .portfolio-link { color: var(--muted); font-size: .875rem; font-weight: 500; }
+.portfolio-link { color: var(--muted); font-size: .875rem; font-weight: 500; }
 .portfolio-link:hover { color: var(--danger); }
 .masthead-actions { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: .52rem; text-align: right; }
 .medals { position: relative; display: flex; flex: none; align-items: center; }
@@ -690,7 +690,6 @@ td { text-align: center; padding: .38rem .22rem; }
 
 @media (max-width: 26rem) {
   .masthead { gap: .75rem; }
-  .wordmark-detail { display: none; }
   .result-heading { flex-wrap: wrap; }
   tr > :first-child { width: 37%; }
   thead th:first-child, tbody th { padding-left: .42rem; }
