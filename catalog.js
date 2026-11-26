@@ -1,6 +1,7 @@
 (() => {
   const tools = {
     raci: { name: 'RACI', description: 'Матрица ролей и ответственности', keywords: 'раси раци' },
+    smart: { name: 'SMART', description: 'Постановка целей', keywords: 'смарт критерии' },
   };
   const games = [
     {
@@ -13,7 +14,27 @@
       url: './raci/friday-13/',
       cover: './assets/friday-13-cover.webp',
     },
+    {
+      id: 'raci-last-signal',
+      tool: 'raci',
+      title: 'Последний сигнал',
+      mode: 'Командная игра для 3–5 человек',
+      summary: 'На трёх IoT-площадках пропала телеметрия. Сопоставьте факты и распределите роли, чтобы восстановить мониторинг.',
+      keywords: 'иот интернет вещей шлюзы инцидент',
+      cover: './assets/last-signal-cover.webp',
+    },
+    {
+      id: 'smart-goal-editor',
+      tool: 'smart',
+      title: 'Редактор целей',
+      mode: 'Одиночная игра',
+      summary: 'Найдите слабый критерий цели и выберите правку. 30 кейсов из повседневной жизни и IT.',
+      keywords: 'тренажёр целеполагание измеримость',
+      url: './smart/',
+      cover: './smart/assets/cases/it/report-signature.webp',
+    },
   ];
+  const developmentLabel = 'В разработке';
 
   const search = document.querySelector('#game-search');
   const filter = document.querySelector('#tool-filter');
@@ -39,7 +60,8 @@
     const matches = games.filter(game => {
       if (filter.value && game.tool !== filter.value) return false;
       const tool = tools[game.tool];
-      const searchable = normalize([game.title, game.mode, game.summary, game.keywords, tool.name, tool.description, tool.keywords].join(' '));
+      const status = game.url ? '' : developmentLabel;
+      const searchable = normalize([game.title, game.mode, game.summary, game.keywords, tool.name, tool.description, tool.keywords, status].join(' '));
       return terms.every(term => searchable.includes(term));
     });
 
@@ -65,8 +87,15 @@
         card.querySelector('.game-mode').textContent = game.mode;
         card.querySelector('.game-summary').textContent = game.summary;
         const link = card.querySelector('.game-link');
-        link.href = game.url;
-        link.setAttribute('aria-label', `Играть в «${game.title}»`);
+        if (game.url) {
+          link.href = game.url;
+          link.setAttribute('aria-label', `Играть в «${game.title}»`);
+        } else {
+          link.remove();
+          const status = card.querySelector('.game-status');
+          status.textContent = developmentLabel;
+          status.hidden = false;
+        }
         list.append(card);
       }
       content.append(group);
@@ -88,7 +117,7 @@
 
   function renderHistory() {
     const totals = GameHistory.read();
-    const played = games.filter(game => totals?.has(game.id));
+    const played = games.filter(game => game.url && totals?.has(game.id));
     played.sort((a, b) => totals.get(b.id).lastPlayed - totals.get(a.id).lastPlayed);
     const totalTime = played.reduce((sum, game) => sum + totals.get(game.id).elapsed, 0);
     document.querySelector('#played-count').textContent = played.length;

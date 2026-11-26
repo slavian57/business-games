@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Одиночная игра про SMART с 30 кейсами из повседневной жизни и IT. Найдите слабый критерий цели и выберите правку.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Редактор целей · Игра про SMART</title>
+  <link rel="icon" href="assets/favicon.svg?v=smart" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="style.css">
+  <script src="scenarios.js" defer></script>
+  <script src="scenarios-life.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="../play-history.js" defer></script>
+</head>
+<body data-game-id="smart-goal-editor">
+  <a class="skip" href="#workspace">Перейти к игре</a>
+  <header class="dark">
+    <div class="wrap masthead">
+      <span class="brand"><img class="brand-icon" src="assets/favicon.svg?v=smart" width="22" height="22" alt="">Бизнес-игры</span>
+      <div class="masthead-actions">
+        <a href="../">Каталог игр</a>
+        <div class="champion" id="champion" role="group" aria-label="Медали" hidden>
+          <button class="champion-button" type="button" data-medal="smart" aria-label="Чемпион SMART" aria-expanded="false" aria-controls="champion-info" hidden>
+            <img class="champion-medal" src="assets/champion-smart.webp" width="38" height="38" alt="">
+          </button>
+          <button class="champion-button" type="button" data-medal="release" aria-label="Герой ночной смены" aria-expanded="false" aria-controls="champion-info" hidden>
+            <img class="champion-medal" src="assets/champion-night-shift.webp" width="38" height="38" alt="">
+          </button>
+          <div class="champion-info" id="champion-info" hidden>
+            <img class="champion-preview" src="assets/champion-smart.webp" width="54" height="54" alt="">
+            <div>
+              <strong id="champion-title"></strong>
+              <p id="champion-description"></p>
+              <p class="champion-expiry">Действует до <time></time></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap intro">
+      <div class="intro-copy">
+        <h1>Редактор <span>целей</span></h1>
+        <p>Найдите слабый критерий SMART, выберите правку и разберите решение.</p>
+      </div>
+      <div id="progress" class="progress" hidden>
+        <p id="mode-label" class="mode-label"></p>
+        <p id="progress-label"></p>
+        <ol id="progress-track" aria-label="Прогресс по кейсам"></ol>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="workspace" tabindex="-1" data-play-area>
+    <noscript><p>Включите JavaScript в браузере, чтобы начать игру.</p></noscript>
+    <section id="mode-picker" aria-labelledby="mode-title" hidden>
+      <h2 id="mode-title" tabindex="-1">Выберите режим</h2>
+      <p class="hint">В каждом режиме 15 кейсов. За одну игру вы разберёте пять.</p>
+      <div class="mode-options">
+        <button type="button" class="mode-option" data-mode="life">
+          <strong>Жизненные ситуации</strong>
+          <span>Покупки, домашние дела, учёба и встречи.</span>
+        </button>
+        <button type="button" class="mode-option" data-mode="it">
+          <strong>IT</strong>
+          <span>Сайты, приложения и работа команды разработки.</span>
+        </button>
+      </div>
+    </section>
+    <div id="game" hidden></div>
+    <details id="reference" class="reference" hidden>
+      <summary>Критерии SMART</summary>
+      <dl class="definitions"></dl>
+    </details>
+  </main>
+</body>
+</html>

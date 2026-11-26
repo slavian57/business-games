@@ -98,6 +98,7 @@ input { caret-color: var(--focus); }
 .game-mode { color: var(--muted); font-size: .77rem; margin-top: .2rem; }
 .game-summary { font-size: .86rem; margin-top: .3rem; }
 .game-link { margin-right: .2rem; }
+.game-status { justify-self: start; margin-right: .2rem; padding: .35rem .57rem; border-radius: .35rem; background: #eee6c9; color: #595031; font-size: .8rem; font-weight: 650; }
 .no-results { border-top: 1px solid var(--line); padding-block: .9rem; color: var(--muted); }
 .no-results button { margin-top: .85rem; }
 
@@ -132,6 +133,6 @@ input { caret-color: var(--focus); }
   .filters { grid-template-columns: 1fr; gap: .65rem; margin-bottom: 1.25rem; }
   .game-card { grid-template-columns: 4.7rem minmax(0, 1fr); gap: .5rem .75rem; }
   .game-cover { align-self: start; }
-  .game-link { grid-column: 2; justify-self: start; }
-  .game-cover[hidden] ~ .game-link { grid-column: 1 / 3; }
+  .game-link, .game-status { grid-column: 2; justify-self: start; }
+  .game-cover[hidden] ~ :is(.game-link, .game-status) { grid-column: 1 / 3; }
 }
