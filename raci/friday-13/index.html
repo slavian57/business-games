@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Хоррор-игра про матрицу RACI. Распредели роли в ночной смене и попробуй выпустить новую версию в пятницу 13.">
+  <title>Релиз вечером в пятницу 13. · игра про RACI</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./scenario.js" defer></script>
+  <script src="./medals.js" defer></script>
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#matrix">Перейти к матрице</a>
+  <header class="site-header">
+    <div class="wrap masthead">
+      <a class="wordmark" href="./index.html"><span class="brand-mark" aria-hidden="true"></span> RACI<span class="wordmark-detail"> / игра</span></a>
+      <div class="masthead-actions">
+        <a class="portfolio-link" href="https://slavian57.github.io/#tools">Инструменты управления</a>
+        <div class="medals" role="group" aria-label="Медали" hidden>
+          <button class="medal-button" type="button" data-medal="release" aria-label="Герой ночной смены" aria-expanded="false" aria-controls="medal-info" hidden>
+            <img class="medal-emblem" src="./assets/champion-night-shift.webp" width="38" height="38" alt="">
+          </button>
+          <button class="medal-button" type="button" data-medal="smart" aria-label="Чемпион SMART" aria-expanded="false" aria-controls="medal-info" hidden>
+            <img class="medal-emblem" src="./assets/champion-smart.webp" width="38" height="38" alt="">
+          </button>
+          <div class="medal-info" id="medal-info" hidden>
+            <img class="medal-preview" id="medal-preview" src="./assets/champion-night-shift.webp" width="54" height="54" alt="">
+            <div>
+              <strong id="medal-title"></strong>
+              <p id="medal-description"></p>
+              <p class="medal-expiry">Действует до <time id="medal-expiry"></time></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="mission" aria-labelledby="game-title">
+      <div class="mission-copy">
+        <h1 id="game-title"><span>Релиз вечером</span> <span>в пятницу 13<span class="title-dot">.</span></span></h1>
+        <p>В 23:00 выкатываем новую версию. Маша слышала, как тестовый телефон зазвонил дважды. У тебя три попытки провести релиз. Прочитай сообщения смены до запуска.</p>
+        <a class="button secondary start-link" href="#team-title">К ночной смене</a>
+      </div>
+      <section id="scene" class="scene" aria-labelledby="scene-title" data-effect="idle">
+        <div class="scene-header">
+          <h2 id="scene-title">Маршрут релиза</h2>
+          <span class="scene-state" id="scene-state">Ожидает запуска</span>
+        </div>
+        <div class="life-panel">
+          <p role="status" aria-atomic="true">Жизни <strong id="life-count">3 из 3</strong></p>
+          <div class="life-lamps" aria-hidden="true">
+            <span class="life-lamp"></span>
+            <span class="life-lamp"></span>
+            <span class="life-lamp"></span>
+          </div>
+        </div>
+        <div class="scene-view" aria-hidden="true">
+          <div class="route-line"></div>
+          <span class="trace"></span>
+          <span class="signal"></span>
+          <span class="counter-signal"></span>
+          <span class="stop-marker"></span>
+          <span class="wave"></span>
+          <span class="burst"></span>
+          <div class="nodes" id="scene-nodes">
+            <div class="node"><div class="node-drawing node-build"><i></i><i></i><i></i></div><span>Сборка</span></div>
+            <div class="node"><div class="node-drawing node-gate"><i></i><i></i></div><span>Решение</span></div>
+            <div class="node"><div class="node-drawing node-server"><i></i><i></i><i></i></div><span>Выкладка</span></div>
+            <div class="node"><div class="node-drawing node-desk"><i></i><i></i></div><span>Поддержка</span></div>
+          </div>
+        </div>
+        <div class="scene-caption">
+          <p id="scene-caption">Сборка ждёт на стенде. Последний этап — передача дежурной смене.</p>
+          <button class="text-button" id="skip-animation" type="button" hidden>К итогам</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="results" id="results" aria-labelledby="result-title" hidden>
+      <div class="ending" id="ending" hidden>
+        <div>
+          <h2 id="ending-title" tabindex="-1"></h2>
+          <p id="ending-story"></p>
+          <p id="ending-medal" hidden>Медаль «Герой ночной смены» появилась в шапке. Она действует 30 дней.</p>
+        </div>
+        <button class="button primary" id="restart-game" type="button">Начать новую смену</button>
+      </div>
+      <div class="result-heading">
+        <div>
+          <h2 id="result-title" tabindex="-1"></h2>
+          <p id="result-description"></p>
+          <p id="result-stale" hidden>Итог прошлого запуска. Назначения в матрице изменились.</p>
+        </div>
+        <button class="button secondary" id="edit-matrix" type="button">К матрице</button>
+      </div>
+      <div class="result-body">
+        <div>
+          <h3>Как прошёл релиз</h3>
+          <ol class="timeline" id="timeline"></ol>
+        </div>
+        <div>
+          <h3 id="notes-title">Что поправить</h3>
+          <ul class="notes" id="notes"></ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="workbench">
+      <section class="matrix-editor" aria-labelledby="matrix">
+        <h2 id="matrix" tabindex="-1">Матрица ролей</h2>
+        <p class="section-copy" id="matrix-guide">«Проверить сборку» — готовый пример. Он закреплён. Распредели роли в остальных строках по <a href="#team-title">подсказкам ночной смены</a>. У каждой задачи один A. «—» оставляет человека вне задачи, R+A совмещает две роли.</p>
+        <ul class="legend" aria-label="Роли RACI">
+          <li><b data-role="R">R</b> Выполняет</li>
+          <li><b data-role="A">A</b> Отвечает за итог</li>
+          <li><b data-role="C">C</b> Даёт совет до решения</li>
+          <li><b data-role="I">I</b> Получает уведомление</li>
+        </ul>
+        <form id="roles" aria-describedby="matrix-guide">
+          <div class="matrix-table">
+            <table>
+              <thead id="matrix-head"></thead>
+              <tbody id="matrix-rows"></tbody>
+            </table>
+          </div>
+          <p class="person-tooltip" id="person-tooltip" aria-hidden="true" hidden></p>
+          <div class="actions">
+            <button class="button primary" id="run-release" type="submit" disabled><span class="play-mark" aria-hidden="true"></span><span id="run-label">Запустить релиз</span></button>
+            <button class="text-button" id="reset-roles" type="reset">Сбросить роли</button>
+          </div>
+          <p class="matrix-status" id="matrix-status" role="status"></p>
+        </form>
+        <noscript><p>Включи JavaScript, чтобы распределить роли и запустить релиз.</p></noscript>
+      </section>
+      <aside class="team" aria-labelledby="team-title">
+        <h2 id="team-title" tabindex="-1">Ночная смена</h2>
+        <div class="team-carousel" id="team-carousel">
+          <div class="team-navigation" role="group" aria-label="Переключить персонажа">
+            <button class="carousel-arrow" type="button" data-step="-1" aria-label="Предыдущий персонаж"></button>
+            <div class="team-picks" id="team-picks"></div>
+            <button class="carousel-arrow" type="button" data-step="1" aria-label="Следующий персонаж"></button>
+          </div>
+          <div id="team-slides" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>
