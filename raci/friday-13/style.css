@@ -73,9 +73,8 @@ a { color: inherit; text-underline-offset: .28em; }
 }
 .mission h1 {
   font-size: clamp(2.75rem, 5.35vw, 5rem);
-  line-height: 1.02;
+  line-height: 1.12;
   font-weight: 800;
-  letter-spacing: -.032em;
 }
 .mission h1 > span { display: block; }
 .title-dot { color: #ff3d50; text-shadow: 0 .05em .22em #e72449a0; }
@@ -411,7 +410,7 @@ a { color: inherit; text-underline-offset: .28em; }
   gap: clamp(1.3rem, 3.2vw, 3rem);
   padding-bottom: 2.5rem;
 }
-.workbench h2, .results h2 { font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.026em; line-height: 1.15; }
+.workbench h2, .results h2 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; }
 #matrix, #team-title { scroll-margin-top: 1.1rem; }
 .section-copy { margin-top: .6rem; max-width: 62ch; color: var(--muted); line-height: 1.5; }
 .section-copy a:hover { color: var(--danger); }
