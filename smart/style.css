@@ -64,38 +64,6 @@ button { cursor: pointer; }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 650; white-space: nowrap; }
 .brand-icon { display: block; flex: none; }
 .masthead-actions { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: .55rem; text-align: end; }
-.champion { position: relative; display: flex; align-items: center; flex: none; }
-.champion-button {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: .4rem;
-  background: transparent;
-}
-.champion-button:hover, .champion-button[aria-expanded="true"] { background: #3d4831; }
-.champion-medal, .champion-preview { display: block; }
-.champion-info {
-  position: absolute;
-  z-index: 2;
-  inset: 100% 0 auto auto;
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  align-items: start;
-  gap: .6rem;
-  width: min(19rem, calc(100vw - 2 * var(--gutter)));
-  padding: .8rem .9rem;
-  border: 1px solid var(--line);
-  border-radius: .5rem;
-  background: var(--paper);
-  color: var(--ink);
-  text-align: start;
-}
-.champion-info p { margin-top: .3rem; }
-.champion-expiry { color: var(--muted); }
-.champion-expiry time { white-space: nowrap; }
 .intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -105,6 +73,7 @@ button { cursor: pointer; }
 }
 .intro h1 { font-size: clamp(2.9rem, 7.5vw, 6rem); letter-spacing: -.026em; font-weight: 800; text-wrap: balance; }
 .intro h1 span { color: var(--accent); }
+.intro h1 .title-dot { color: #b9e64c; }
 .intro-copy p { max-width: 53ch; margin-top: 1rem; color: #d4dccb; font-size: clamp(1rem, 1.55vw, 1.15rem); }
 .progress { padding-bottom: .2rem; font-weight: 600; }
 .mode-label { margin-bottom: .3rem; color: var(--accent); font-size: .875rem; }
@@ -345,3 +314,6 @@ summary { width: fit-content; min-height: 2rem; font-weight: 650; cursor: pointe
 @media (max-width: 23rem) {
   .definitions { grid-template-columns: 1fr; }
 }
+
+[data-content-loading] > :is(.skip, header, main) { display: none; }
+.content-notice { margin-block: 1.5rem; }

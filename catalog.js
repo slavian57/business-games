@@ -1,50 +1,21 @@
-(() => {
-  const tools = {
-    raci: { name: 'RACI', description: 'Матрица ролей и ответственности', keywords: 'раси раци' },
-    smart: { name: 'SMART', description: 'Постановка целей', keywords: 'смарт критерии' },
-  };
-  const games = [
-    {
-      id: 'raci-friday-13',
-      tool: 'raci',
-      title: 'Релиз вечером в пятницу 13',
-      mode: 'Одиночная игра',
-      summary: 'Распределите роли ночной смены и попробуйте выпустить новую версию за три попытки.',
-      keywords: 'хоррор IT релиз пятница тринадцать',
-      url: './raci/friday-13/',
-      cover: './assets/friday-13-cover.webp',
-    },
-    {
-      id: 'raci-last-signal',
-      tool: 'raci',
-      title: 'Последний сигнал',
-      mode: 'Командная игра для 3–5 человек',
-      summary: 'На трёх IoT-площадках пропала телеметрия. Сопоставьте факты и распределите роли, чтобы восстановить мониторинг.',
-      keywords: 'иот интернет вещей шлюзы инцидент',
-      cover: './assets/last-signal-cover.webp',
-    },
-    {
-      id: 'smart-goal-editor',
-      tool: 'smart',
-      title: 'Редактор целей',
-      mode: 'Одиночная игра',
-      summary: 'Найдите слабый критерий цели и выберите правку. 30 кейсов из повседневной жизни и IT.',
-      keywords: 'тренажёр целеполагание измеримость',
-      url: './smart/',
-      cover: './assets/smart-five-criteria.webp',
-    },
-  ];
+(async () => {
+  const [{ tools, games, roles, achievements }] = await GameContent.load('./catalog-data.json');
   const developmentLabel = 'В разработке';
 
   const search = document.querySelector('#game-search');
   const filter = document.querySelector('#tool-filter');
+  const roleFilter = document.querySelector('#role-filter');
   const groups = document.querySelector('#game-groups');
   const results = document.querySelector('#result-count');
   const empty = document.querySelector('#no-results');
   const groupTemplate = document.querySelector('#game-group-template');
   const cardTemplate = document.querySelector('#game-card-template');
   const historyList = document.querySelector('#history-list');
+  const achievementList = document.querySelector('#achievement-list');
+  const achievementTemplate = document.querySelector('#achievement-template');
+  const dateFormat = new Intl.DateTimeFormat('ru', { dateStyle: 'long' });
   const plural = new Intl.PluralRules('ru');
+  let achievementTimer;
 
   function gameCount(count) {
     const word = { one: 'игра', few: 'игры', many: 'игр', other: 'игры' }[plural.select(count)];
@@ -59,9 +30,11 @@
     const terms = normalize(search.value).match(/[\p{L}\p{N}]+/gu) ?? [];
     const matches = games.filter(game => {
       if (filter.value && game.tool !== filter.value) return false;
+      if (roleFilter.value && !game.roles.includes(roleFilter.value)) return false;
       const tool = tools[game.tool];
       const status = game.url ? '' : developmentLabel;
-      const searchable = normalize([game.title, game.mode, game.summary, game.keywords, tool.name, tool.description, tool.keywords, status].join(' '));
+      const tags = game.roles.map(role => roles[role]);
+      const searchable = normalize([game.title, game.mode, game.summary, game.keywords, tool.name, tool.description, tool.keywords, status, ...tags].join(' '));
       return terms.every(term => searchable.includes(term));
     });
 
@@ -86,6 +59,13 @@
         card.querySelector('h4').textContent = game.title;
         card.querySelector('.game-mode').textContent = game.mode;
         card.querySelector('.game-summary').textContent = game.summary;
+        const tags = card.querySelector('.audience-tags');
+        for (const role of game.roles) {
+          const tag = document.createElement('li');
+          tag.textContent = roles[role];
+          tag.classList.toggle('selected', role === roleFilter.value);
+          tags.append(tag);
+        }
         const link = card.querySelector('.game-link');
         if (game.url) {
           link.href = game.url;
@@ -141,26 +121,71 @@
     }));
   }
 
+  function renderAchievements() {
+    clearTimeout(achievementTimer);
+    const now = Date.now();
+    const open = new Set(Array.from(achievementList.querySelectorAll('details[open]'), node => node.dataset.key));
+    let earned = [];
+    try {
+      earned = achievements.map(achievement => ({ ...achievement, expiry: Number(localStorage.getItem(achievement.key)) }))
+        .filter(achievement => achievement.expiry > now && Number.isFinite(new Date(achievement.expiry).getTime()))
+        .sort((a, b) => b.expiry - a.expiry);
+    } catch { /* Storage access may be disabled in this browser. */ }
+
+    achievementList.replaceChildren(...earned.map(achievement => {
+      const entry = achievementTemplate.content.cloneNode(true);
+      const details = entry.querySelector('details');
+      details.dataset.key = achievement.key;
+      details.open = open.has(achievement.key);
+      entry.querySelector('img').src = achievement.image;
+      entry.querySelector('strong').textContent = achievement.title;
+      entry.querySelector('small').textContent = games.find(game => game.id === achievement.game)?.title ?? '';
+      entry.querySelector('.achievement-description').textContent = achievement.description;
+      const date = new Date(achievement.expiry);
+      const time = entry.querySelector('time');
+      time.dateTime = date.toISOString();
+      time.textContent = dateFormat.format(date);
+      return entry;
+    }));
+    achievementList.hidden = earned.length === 0;
+    document.querySelector('#achievement-count').textContent = `${earned.length} / ${achievements.length}`;
+    document.querySelector('#achievements-empty').hidden = earned.length > 0;
+    if (earned.length) achievementTimer = setTimeout(renderAchievements, Math.min(earned.at(-1).expiry - now, 2 ** 31 - 1));
+  }
+
   for (const toolId of new Set(games.map(game => game.tool))) {
     filter.add(new Option(tools[toolId].name, toolId));
   }
-  const requestedTool = new URLSearchParams(location.search).get('tool');
-  if (Array.from(filter.options).some(option => option.value === requestedTool)) filter.value = requestedTool;
+  for (const [id, role] of Object.entries(roles)) roleFilter.add(new Option(role, id));
+  const requested = new URLSearchParams(location.search);
+  for (const [control, key] of [[filter, 'tool'], [roleFilter, 'role']]) {
+    const value = requested.get(key);
+    if (Array.from(control.options).some(option => option.value === value)) control.value = value;
+  }
 
   document.querySelector('.filters').hidden = false;
   search.addEventListener('input', renderCatalog);
   filter.addEventListener('change', renderCatalog);
+  roleFilter.addEventListener('change', renderCatalog);
   document.querySelector('#reset-filters').addEventListener('click', () => {
     search.value = '';
     filter.value = '';
+    roleFilter.value = '';
     renderCatalog();
     search.focus();
   });
   window.addEventListener('storage', event => {
     if (event.key === null || event.key.startsWith(GameHistory.prefix)) renderHistory();
+    if (event.key === null || achievements.some(achievement => achievement.key === event.key)) renderAchievements();
   });
   window.addEventListener('pageshow', renderHistory);
   window.addEventListener('focus', renderHistory);
+  window.addEventListener('pageshow', renderAchievements);
+  window.addEventListener('focus', renderAchievements);
   renderCatalog();
   renderHistory();
-})();
+  renderAchievements();
+})().catch(error => {
+  console.error(error);
+  document.querySelector('#catalog-error').hidden = false;
+});

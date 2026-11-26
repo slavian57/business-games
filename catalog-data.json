@@ -1,0 +1,91 @@
+{
+  "tools": {
+    "raci": {
+      "name": "RACI",
+      "description": "Матрица ролей и ответственности",
+      "keywords": "раси раци"
+    },
+    "smart": {
+      "name": "SMART",
+      "description": "Постановка целей",
+      "keywords": "смарт критерии"
+    }
+  },
+  "games": [
+    {
+      "id": "raci-friday-13",
+      "tool": "raci",
+      "title": "Релиз вечером в пятницу 13",
+      "mode": "Одиночная игра",
+      "summary": "Распределите роли ночной смены и попробуйте выпустить новую версию за три попытки.",
+      "keywords": "хоррор IT релиз пятница тринадцать",
+      "url": "./raci/friday-13/",
+      "cover": "./assets/friday-13-cover.webp",
+      "roles": [
+        "developer",
+        "team-lead",
+        "project-manager",
+        "qa",
+        "support"
+      ]
+    },
+    {
+      "id": "raci-last-signal",
+      "tool": "raci",
+      "title": "Последний сигнал",
+      "mode": "Командная игра для 3–5 человек",
+      "summary": "На трёх IoT-площадках пропала телеметрия. Сопоставьте факты и распределите роли, чтобы восстановить мониторинг.",
+      "keywords": "иот интернет вещей шлюзы инцидент",
+      "cover": "./assets/last-signal-cover.webp",
+      "roles": [
+        "team-lead",
+        "project-manager",
+        "operations",
+        "support"
+      ]
+    },
+    {
+      "id": "smart-goal-editor",
+      "tool": "smart",
+      "title": "Редактор целей",
+      "mode": "Одиночная игра",
+      "summary": "Найдите слабый критерий цели и выберите правку. 30 кейсов из повседневной жизни и IT.",
+      "keywords": "тренажёр целеполагание измеримость",
+      "url": "./smart/",
+      "cover": "./assets/smart-five-criteria.webp",
+      "roles": [
+        "developer",
+        "team-lead",
+        "project-manager",
+        "student",
+        "personal"
+      ]
+    }
+  ],
+  "roles": {
+    "developer": "Разработчик",
+    "team-lead": "Тимлид",
+    "project-manager": "Проектный менеджер",
+    "qa": "Тестировщик",
+    "operations": "Инженер эксплуатации",
+    "support": "Специалист поддержки",
+    "student": "Студент",
+    "personal": "Для личных целей"
+  },
+  "achievements": [
+    {
+      "game": "raci-friday-13",
+      "key": "portfolio.games.raci.friday-13.champion.expiresAt",
+      "title": "Герой ночной смены",
+      "description": "Успешно выпустите новую версию в пятницу 13.",
+      "image": "./raci/friday-13/assets/champion-night-shift.webp"
+    },
+    {
+      "game": "smart-goal-editor",
+      "key": "portfolio.games.smart.champion.expiresAt",
+      "title": "Чемпион SMART",
+      "description": "Наберите не менее 90% за одну партию в «Редакторе целей».",
+      "image": "./smart/assets/champion-smart.webp"
+    }
+  ]
+}

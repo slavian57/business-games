@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Небольшие игры по инструментам управления. Найдите игру по названию или методу и следите за своей историей прохождений.">
   <title>Игры по управлению</title>
-  <link rel="stylesheet" href="./catalog.css">
+  <link rel="stylesheet" href="./catalog.css?v=roles">
+  <script src="./game-content.js?v=content" defer></script>
   <script src="./play-history.js" defer></script>
-  <script src="./catalog.js?v=544f9c0" defer></script>
+  <script src="./catalog.js?v=roles" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#catalog">К поиску игр</a>
@@ -46,12 +47,14 @@
         <div class="filters" hidden>
           <label><span>Поиск</span><span class="search-field"><input id="game-search" type="search" placeholder="Название или инструмент" autocomplete="off"></span></label>
           <label><span>Инструмент</span><select id="tool-filter"><option value="">Все инструменты</option></select></label>
+          <label><span>Для кого</span><select id="role-filter"><option value="">Все роли</option></select></label>
         </div>
         <div id="game-groups"></div>
         <div class="no-results" id="no-results" hidden>
-          <p>Игры не найдены. Попробуйте другое название или выберите все инструменты.</p>
+          <p>Игры не найдены. Попробуйте изменить запрос или сбросить фильтры.</p>
           <button class="button secondary" id="reset-filters" type="button">Сбросить фильтры</button>
         </div>
+        <p id="catalog-error" role="alert" hidden>Каталог не загрузился. Обновите страницу.</p>
         <noscript><p>Для поиска и истории игр включите JavaScript.</p></noscript>
       </section>
 
@@ -64,6 +67,14 @@
         <p id="history-empty">Начните игру, и она появится здесь.</p>
         <ul id="history-list" class="history-list" hidden></ul>
         <p class="history-note" id="history-note">История хранится в этом браузере. Время учитывается, пока вкладка игры активна.</p>
+        <section class="achievements" aria-labelledby="achievements-title">
+          <div class="achievements-heading">
+            <h3 id="achievements-title">Достижения</h3>
+            <span id="achievement-count"></span>
+          </div>
+          <p id="achievements-empty">Заработанные медали появятся здесь.</p>
+          <ul id="achievement-list" hidden></ul>
+        </section>
       </section>
     </div>
   </main>
@@ -79,9 +90,21 @@
   <template id="game-card-template">
     <li class="game-card">
       <img class="game-cover" alt="" width="160" height="110" loading="lazy">
-      <div class="game-info"><h4></h4><p class="game-mode"></p><p class="game-summary"></p></div>
+      <div class="game-info"><h4></h4><p class="game-mode"></p><p class="game-summary"></p><ul class="audience-tags" aria-label="Кому подойдёт игра"></ul></div>
       <a class="button secondary game-link"><span>Играть</span><span class="arrow" aria-hidden="true"></span></a>
       <span class="game-status" hidden></span>
+    </li>
+  </template>
+  <template id="achievement-template">
+    <li class="achievement">
+      <details>
+        <summary>
+          <img width="36" height="36" alt="">
+          <span><strong></strong><small></small></span>
+        </summary>
+        <p class="achievement-description"></p>
+        <p class="achievement-expiry">Действует до <time></time></p>
+      </details>
     </li>
   </template>
 </body>

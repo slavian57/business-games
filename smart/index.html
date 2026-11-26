@@ -5,73 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Одиночная игра про SMART с 30 кейсами из повседневной жизни и IT. Найдите слабый критерий цели и выберите правку.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Редактор целей · Бизнес игра</title>
+  <title>Редактор целей. · Бизнес игра</title>
   <link rel="icon" href="assets/favicon.svg?v=smart-diamond" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="style.css">
-  <script src="scenarios.js" defer></script>
-  <script src="scenarios-life.js" defer></script>
-  <script src="game.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=content">
+  <script defer src="../game-content.js?v=content"></script>
+  <script src="game.js?v=content" defer></script>
   <script src="../play-history.js" defer></script>
 </head>
-<body data-game-id="smart-goal-editor">
-  <a class="skip" href="#workspace">Перейти к игре</a>
+<body data-game-id="smart-goal-editor" data-content-loading>
+  <a class="skip" href="#workspace"><!--text:pereyti-k-igre--></a>
   <header class="dark">
     <div class="wrap masthead">
-      <span class="brand"><img class="brand-icon" src="assets/favicon.svg?v=smart-diamond" width="22" height="22" alt="">Бизнес игра</span>
+      <span class="brand"><img class="brand-icon" src="assets/favicon.svg?v=smart-diamond" width="22" height="22" alt=""><!--text:biznes-igra--></span>
       <div class="masthead-actions">
-        <a href="../">Каталог игр</a>
-        <div class="champion" id="champion" role="group" aria-label="Медали" hidden>
-          <button class="champion-button" type="button" data-medal="smart" aria-label="Чемпион SMART" aria-expanded="false" aria-controls="champion-info" hidden>
-            <img class="champion-medal" src="assets/champion-smart.webp" width="38" height="38" alt="">
-          </button>
-          <button class="champion-button" type="button" data-medal="release" aria-label="Герой ночной смены" aria-expanded="false" aria-controls="champion-info" hidden>
-            <img class="champion-medal" src="assets/champion-night-shift.webp" width="38" height="38" alt="">
-          </button>
-          <div class="champion-info" id="champion-info" hidden>
-            <img class="champion-preview" src="assets/champion-smart.webp" width="54" height="54" alt="">
-            <div>
-              <strong id="champion-title"></strong>
-              <p id="champion-description"></p>
-              <p class="champion-expiry">Действует до <time></time></p>
-            </div>
-          </div>
-        </div>
+        <a href="../"><!--text:katalog-igr--></a>
       </div>
     </div>
     <div class="wrap intro">
       <div class="intro-copy">
-        <h1>Редактор <span>целей</span></h1>
-        <p>Найдите слабый критерий SMART, выберите правку и разберите решение.</p>
+        <h1><!--text:redaktor--> <span><!--text:tseley--></span><span class="title-dot">.</span></h1>
+        <p><!--text:naydite-slabyy-kriteriy-smart--></p>
       </div>
       <div id="progress" class="progress" hidden>
         <p id="mode-label" class="mode-label"></p>
         <p id="progress-label"></p>
-        <ol id="progress-track" aria-label="Прогресс по кейсам"></ol>
+        <ol id="progress-track" data-text-aria-label="progress-po-keysam"></ol>
       </div>
     </div>
   </header>
 
   <main class="wrap" id="workspace" tabindex="-1" data-play-area>
-    <noscript><p>Включите JavaScript в браузере, чтобы начать игру.</p></noscript>
     <section id="mode-picker" aria-labelledby="mode-title" hidden>
-      <h2 id="mode-title" tabindex="-1">Выберите режим</h2>
-      <p class="hint">В каждом режиме 15 кейсов. За одну игру вы разберёте пять.</p>
+      <h2 id="mode-title" tabindex="-1"><!--text:vyberite-rezhim--></h2>
+      <p class="hint"><!--text:v-kazhdom-rezhime-15--></p>
       <div class="mode-options">
         <button type="button" class="mode-option" data-mode="life">
-          <strong>Жизненные ситуации</strong>
-          <span>Покупки, домашние дела, учёба и встречи.</span>
+          <strong><!--text:zhiznennye-situatsii--></strong>
+          <span><!--text:pokupki-domashnie-dela-uchyoba--></span>
         </button>
         <button type="button" class="mode-option" data-mode="it">
           <strong>IT</strong>
-          <span>Сайты, приложения и работа команды разработки.</span>
+          <span><!--text:sayty-prilozheniya-i-rabota--></span>
         </button>
       </div>
     </section>
     <div id="game" hidden></div>
     <details id="reference" class="reference" hidden>
-      <summary>Критерии SMART</summary>
+      <summary><!--text:kriterii-smart--></summary>
       <dl class="definitions"></dl>
     </details>
   </main>
+
+  <p id="content-error" class="wrap content-notice" role="alert" hidden>Не удалось загрузить игру. Обновите страницу или откройте её через локальный HTTP-сервер.</p>
+  <noscript><p class="wrap content-notice">Включите JavaScript, чтобы начать игру.</p></noscript>
 </body>
 </html>
