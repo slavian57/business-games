@@ -31,7 +31,7 @@
       summary: 'Найдите слабый критерий цели и выберите правку. 30 кейсов из повседневной жизни и IT.',
       keywords: 'тренажёр целеполагание измеримость',
       url: './smart/',
-      cover: './smart/assets/cases/it/report-signature.webp',
+      cover: './assets/smart-five-criteria.webp',
     },
   ];
   const developmentLabel = 'В разработке';
