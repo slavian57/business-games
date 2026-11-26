@@ -10,14 +10,15 @@
   <script src="./scenario.js" defer></script>
   <script src="./medals.js" defer></script>
   <script src="./game.js" defer></script>
+  <script src="../../play-history.js" defer></script>
 </head>
-<body>
+<body data-game-id="raci-friday-13">
   <a class="skip" href="#matrix">Перейти к матрице</a>
   <header class="site-header">
     <div class="wrap masthead">
       <a class="wordmark" href="./index.html"><span class="brand-mark" aria-hidden="true"></span> RACI<span class="wordmark-detail"> / игра</span></a>
       <div class="masthead-actions">
-        <a class="portfolio-link" href="https://slavian57.github.io/#tools">Инструменты управления</a>
+        <a class="portfolio-link" href="../../">Каталог игр</a>
         <div class="medals" role="group" aria-label="Медали" hidden>
           <button class="medal-button" type="button" data-medal="release" aria-label="Герой ночной смены" aria-expanded="false" aria-controls="medal-info" hidden>
             <img class="medal-emblem" src="./assets/champion-night-shift.webp" width="38" height="38" alt="">
@@ -37,7 +38,7 @@
       </div>
     </div>
   </header>
-  <main class="wrap">
+  <main class="wrap" data-play-area>
     <section class="mission" aria-labelledby="game-title">
       <div class="mission-copy">
         <h1 id="game-title"><span>Релиз вечером</span> <span>в пятницу 13<span class="title-dot">.</span></span></h1>

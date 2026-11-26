@@ -3,12 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Небольшие игры по инструментам управления. Найдите игру по названию или методу и следите за своей историей прохождений.">
   <title>Игры по управлению</title>
+  <link rel="stylesheet" href="./catalog.css">
+  <script src="./play-history.js" defer></script>
+  <script src="./catalog.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>Игры по управлению</h1>
-    <a href="./raci/friday-13/">Релиз вечером в пятницу 13</a>
+  <a class="skip-link" href="#catalog">К поиску игр</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Игры по управлению</a>
+      <nav class="masthead-links" aria-label="Разделы сайта">
+        <a href="#history">Моя история</a>
+        <a class="portfolio-link" href="https://slavian57.github.io/#tools">Инструменты в портфолио</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Управление<br>на практике<span>.</span></h1>
+      <p>Выберите инструмент управления и попробуйте применить его в рабочей ситуации.</p>
+    </div>
+
+    <section class="feature" aria-labelledby="feature-title">
+      <img class="feature-image" src="./assets/friday-13-cover.webp" alt="" fetchpriority="high" width="1280" height="854">
+      <div class="feature-content">
+        <h2 id="feature-title">Релиз вечером<br>в пятницу 13<span>.</span></h2>
+        <p class="feature-meta">RACI <span aria-hidden="true">·</span> Одиночная игра</p>
+        <p>У ночной смены три попытки выпустить новую версию. Разберитесь, кто за что отвечает.</p>
+        <a class="button feature-button" href="./raci/friday-13/">Играть <span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <div class="section-heading">
+          <h2 id="catalog-title">Каталог игр</h2>
+          <p id="result-count" role="status"></p>
+        </div>
+        <div class="filters" hidden>
+          <label><span>Поиск</span><span class="search-field"><input id="game-search" type="search" placeholder="Название или инструмент" autocomplete="off"></span></label>
+          <label><span>Инструмент</span><select id="tool-filter"><option value="">Все инструменты</option></select></label>
+        </div>
+        <div id="game-groups"></div>
+        <div class="no-results" id="no-results" hidden>
+          <p>Игры не найдены. Попробуйте другое название или выберите все инструменты.</p>
+          <button class="button secondary" id="reset-filters" type="button">Сбросить фильтры</button>
+        </div>
+        <noscript><p>Для поиска и истории игр включите JavaScript.</p></noscript>
+      </section>
+
+      <section class="history" id="history" aria-labelledby="history-title">
+        <h2 id="history-title">Моя история</h2>
+        <dl class="history-stats">
+          <div><dt>Игр сыграно</dt><dd id="played-count">0</dd></div>
+          <div><dt>Время в играх</dt><dd id="total-time">0 с</dd></div>
+        </dl>
+        <p id="history-empty">Начните игру, и она появится здесь.</p>
+        <ul id="history-list" class="history-list" hidden></ul>
+        <p class="history-note" id="history-note">История хранится в этом браузере. Время учитывается, пока вкладка игры активна.</p>
+      </section>
+    </div>
   </main>
+
+  <footer class="shell footer"><a href="https://slavian57.github.io/#tools">К инструментам управления в портфолио</a></footer>
+
+  <template id="game-group-template">
+    <section class="game-group">
+      <div class="group-heading"><h3></h3><p></p><span class="group-count"></span></div>
+      <ul class="game-list"></ul>
+    </section>
+  </template>
+  <template id="game-card-template">
+    <li class="game-card">
+      <img class="game-cover" alt="" width="160" height="110" loading="lazy">
+      <div class="game-info"><h4></h4><p class="game-mode"></p><p class="game-summary"></p></div>
+      <a class="button secondary game-link"><span>Играть</span><span class="arrow" aria-hidden="true"></span></a>
+    </li>
+  </template>
 </body>
 </html>
