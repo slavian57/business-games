@@ -1,0 +1,50 @@
+{
+  "duration": 12,
+  "openingHour": 18,
+  "table": 5,
+  "oven": 2,
+  "limits": [1, 3, 5],
+  "ingredients": {
+    "sauce": { "name": "Томатный соус", "image": "sauce.webp" },
+    "cheese": { "name": "Моцарелла", "image": "cheese.webp" },
+    "basil": { "name": "Базилик", "image": "basil.webp" },
+    "salami": { "name": "Пепперони", "image": "salami.webp" },
+    "vegetables": { "name": "Овощи", "image": "vegetables.webp" }
+  },
+  "pizzas": {
+    "margherita": { "name": "Маргарита", "image": "margherita.webp", "recipe": ["sauce", "cheese", "basil"] },
+    "pepperoni": { "name": "Пепперони", "image": "pepperoni.webp", "recipe": ["sauce", "cheese", "salami"] },
+    "garden": { "name": "Овощная", "image": "garden.webp", "recipe": ["sauce", "cheese", "vegetables"] }
+  },
+  "achievement": {
+    "title": "Золотая маргарита",
+    "percent": 80,
+    "key": "portfolio.games.kanban.two-in-the-oven.champion.expiresAt",
+    "image": "golden-margherita.webp",
+    "days": 30
+  },
+  "people": {
+    "ada": {
+      "name": "Ада", "job": "Готовит пиццы", "image": "ada.webp",
+      "bio": "Делает идеальный круг из теста с закрытыми глазами. А вот найти свободное место на столе под конец смены уже сложнее."
+    },
+    "bruno": {
+      "name": "Бруно", "job": "Следит за печью", "image": "bruno.webp",
+      "bio": "Знает по запаху, когда пора доставать пиццу. Разговаривает с печью, когда думает, что никто не слышит."
+    },
+    "lio": {
+      "name": "Лио", "job": "Выдаёт заказы", "image": "lio.webp",
+      "bio": "Помнит, кто из гостей заказал дополнительный базилик. Всегда держит одну коробку наготове."
+    }
+  },
+  "orders": [
+    { "id": 1, "pizza": "margherita", "arrival": 0, "due": 6, "bake": 3 },
+    { "id": 2, "pizza": "pepperoni", "arrival": 0, "due": 7, "bake": 3 },
+    { "id": 3, "pizza": "garden", "arrival": 0, "due": 9, "bake": 2 },
+    { "id": 4, "pizza": "pepperoni", "arrival": 0, "due": 11, "bake": 3 },
+    { "id": 5, "pizza": "garden", "arrival": 0, "due": 11, "bake": 2 },
+    { "id": 6, "pizza": "margherita", "arrival": 2, "due": 6, "bake": 2, "urgent": true },
+    { "id": 7, "pizza": "garden", "arrival": 5, "due": 10, "bake": 2 },
+    { "id": 8, "pizza": "margherita", "arrival": 7, "due": 12, "bake": 2 }
+  ]
+}

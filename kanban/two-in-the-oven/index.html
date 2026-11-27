@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Вечерняя смена в рисованной пиццерии. Собирайте заказы, освободите место у печи и попробуйте Kanban в игре.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>В печи только две. · Бизнес игра</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" sizes="any">
+  <link rel="stylesheet" href="./style.css?v=tour-panel">
+  <script src="../../game-content.js" defer></script>
+  <script src="../../play-history.js" defer></script>
+  <script src="./game.js?v=tour-panel" type="module"></script>
+</head>
+<body data-game-id="kanban-two-in-the-oven" data-content-loading>
+  <a class="skip" href="#main"><!--text:skip--></a>
+  <header class="masthead shell">
+    <a class="brand" href="./"><img src="./assets/favicon.svg" width="24" height="24" alt=""><!--text:brand--></a>
+    <a class="catalog-link" id="catalog-link" href="../../"><!--text:catalog--></a>
+  </header>
+
+  <main class="shell" id="main">
+    <div id="intro">
+      <section class="hero" aria-labelledby="game-title">
+        <img class="hero-art" src="assets/kitchen.webp" width="1440" height="810" alt="" fetchpriority="high">
+        <div class="hero-copy">
+          <h1 id="game-title"><!--text:title--><span>.</span></h1>
+          <p><!--text:intro--></p>
+          <div class="intro-actions">
+            <button class="action primary" id="start" type="button"><!--text:start--><span class="arrow" aria-hidden="true"></span></button>
+            <button class="action secondary" id="open-tour" type="button"><!--text:openTour--></button>
+          </div>
+        </div>
+      </section>
+      <section class="team" aria-labelledby="team-title">
+        <h2 id="team-title"><!--text:team--></h2>
+        <div class="team-list" id="team-list"></div>
+      </section>
+      <section class="kanban-note" aria-labelledby="kanban-title">
+        <h2 id="kanban-title"><!--text:kanbanTitle--></h2>
+        <p><!--text:kanbanAbout--></p>
+      </section>
+    </div>
+
+    <section id="shift" aria-labelledby="shift-title" hidden>
+      <div class="walkthrough" id="walkthrough" hidden>
+        <div class="walkthrough-bar">
+          <p id="tour-progress"></p>
+          <div class="walkthrough-actions">
+            <button class="action secondary" id="close-tour" type="button" data-text-aria-label="closeTour"><!--text:closeTourShort--></button>
+            <button class="action secondary" id="tour-back" type="button"><!--text:tourBack--></button>
+            <button class="action primary" id="tour-next" type="button"></button>
+          </div>
+        </div>
+        <div class="walkthrough-copy" aria-live="polite" aria-atomic="true">
+          <h2 id="tour-title" tabindex="-1"></h2>
+          <p id="tour-text"></p>
+          <ul class="tour-legend" id="tour-legend" hidden></ul>
+        </div>
+      </div>
+      <div data-play-area>
+        <div class="shift-heading">
+          <h2 id="shift-title" tabindex="-1"></h2>
+          <ol class="menu" id="menu" data-text-aria-label="menu"></ol>
+        </div>
+        <div class="kitchen" id="kitchen">
+          <div class="cook" id="cook">
+            <img id="cook-img" width="224" height="224" alt="">
+            <div class="speech" aria-live="polite" aria-atomic="true">
+              <strong id="speaker"></strong>
+              <p id="message"></p>
+            </div>
+          </div>
+          <div class="kitchen-view" aria-hidden="true"><span class="embers"></span></div>
+        </div>
+        <div class="toolbar">
+          <time id="clock"></time>
+          <dl class="meters" id="meters"></dl>
+          <button class="action primary next" id="next" type="button"></button>
+        </div>
+        <section class="station" id="station" aria-labelledby="station-title" hidden>
+          <div class="station-heading">
+            <h3 id="station-title" tabindex="-1"></h3>
+            <button class="action secondary" id="station-close" type="button"><!--text:stationClose--></button>
+            <p id="station-instruction"></p>
+          </div>
+          <div id="station-content"></div>
+        </section>
+        <h3 class="visually-hidden"><!--text:board--></h3>
+        <div class="board" id="board"></div>
+      </div>
+    </section>
+
+    <section class="report" id="between" aria-labelledby="limit-title" hidden>
+      <div class="report-main">
+        <div class="report-copy">
+          <h2 id="limit-title" tabindex="-1"><!--text:chooseLimit--></h2>
+          <p id="limit-copy"></p>
+          <p id="limit-award"></p>
+          <div class="limit-list" id="limit-list"></div>
+        </div>
+        <aside class="record" aria-labelledby="first-summary">
+          <h3 id="first-summary"><!--text:firstSummary--></h3>
+          <dl class="score" id="first-score"></dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="report" id="results" aria-labelledby="result-title" hidden>
+      <div class="results-heading">
+        <h2 id="result-title" tabindex="-1"><!--text:comparison--></h2>
+        <p id="result-copy"></p>
+        <p id="result-verdict"></p>
+      </div>
+      <div class="compare" id="comparisons"></div>
+      <div class="report-notes">
+        <section class="advice" aria-labelledby="advice-title">
+          <h3 id="advice-title"><!--text:advice--></h3>
+          <ul id="advice-list"></ul>
+        </section>
+        <section class="achievement" id="achievement" aria-labelledby="award-title" hidden>
+          <img id="award-image" width="144" height="144" alt="">
+          <div>
+            <h3 id="award-title"></h3>
+            <p id="award-description"></p>
+            <p id="award-storage"></p>
+          </div>
+        </section>
+      </div>
+      <div class="report-actions">
+        <button class="action primary" id="replay" type="button"><!--text:replay--></button>
+        <button class="action secondary" id="retry-limit" type="button"><!--text:retryLimit--></button>
+        <button class="action secondary" id="again" type="button"><!--text:again--></button>
+        <a class="action secondary" id="history-link" href="../../#history"><!--text:history--></a>
+      </div>
+      <p id="replay-status" class="replay-status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <p class="shell notice" id="content-error" role="alert" hidden>Игра не загрузилась. Обнови страницу или открой её через локальный HTTP-сервер.</p>
+  <noscript><p class="shell notice">Включи JavaScript, чтобы сыграть.</p></noscript>
+</body>
+</html>

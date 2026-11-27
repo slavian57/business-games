@@ -9,6 +9,11 @@
       "name": "SMART",
       "description": "Постановка целей",
       "keywords": "смарт критерии"
+    },
+    "kanban": {
+      "name": "Kanban",
+      "description": "Управление потоком и лимиты работы",
+      "keywords": "канбан поток лимиты незавершённая работа wip"
     }
   },
   "games": [
@@ -60,6 +65,17 @@
         "student",
         "personal"
       ]
+    },
+    {
+      "id": "kanban-two-in-the-oven",
+      "tool": "kanban",
+      "title": "В печи только две",
+      "mode": "Одиночная игра",
+      "summary": "Проведите две смены в пиццерии и сравните, как лимит стола меняет очередь к печи.",
+      "keywords": "пицца пиццерия кухня сроки приготовление",
+      "url": "./kanban/two-in-the-oven/",
+      "cover": "./kanban/two-in-the-oven/assets/kitchen.webp",
+      "roles": ["team-lead", "project-manager", "operations", "student"]
     }
   ],
   "roles": {
@@ -86,6 +102,13 @@
       "title": "Чемпион SMART",
       "description": "Наберите не менее 90% за одну партию в «Редакторе целей».",
       "image": "./smart/assets/champion-smart.webp"
+    },
+    {
+      "game": "kanban-two-in-the-oven",
+      "key": "portfolio.games.kanban.two-in-the-oven.champion.expiresAt",
+      "title": "Золотая маргарита",
+      "description": "Выдайте вовремя не менее 80% заказов второй смены. В текущей партии нужно успеть с 7 из 8.",
+      "image": "./kanban/two-in-the-oven/assets/golden-margherita.webp"
     }
   ]
 }

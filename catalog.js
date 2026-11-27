@@ -148,7 +148,10 @@
       return entry;
     }));
     achievementList.hidden = earned.length === 0;
-    document.querySelector('#achievement-count').textContent = `${earned.length} / ${achievements.length}`;
+    const playable = new Set(games.filter(game => game.url).map(game => game.id));
+    const earnedKeys = new Set(earned.map(achievement => achievement.key));
+    const available = achievements.filter(achievement => playable.has(achievement.game) || earnedKeys.has(achievement.key));
+    document.querySelector('#achievement-count').textContent = `${earned.length} / ${available.length}`;
     document.querySelector('#achievements-empty').hidden = earned.length > 0;
     if (earned.length) achievementTimer = setTimeout(renderAchievements, Math.min(earned.at(-1).expiry - now, 2 ** 31 - 1));
   }
