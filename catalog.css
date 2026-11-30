@@ -36,8 +36,7 @@ input { caret-color: var(--focus); }
 .masthead-inner { min-height: 4.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand, .masthead-links { display: flex; align-items: center; gap: .7rem; }
 .brand { font-weight: 740; text-decoration: none; }
-.brand-mark { width: 1.45rem; height: 1.45rem; flex: none; background: var(--accent); border-radius: .32rem; display: grid; place-items: center; }
-.brand-mark::after { content: ''; width: .66rem; height: .66rem; border: 2px solid var(--ink); border-radius: 2px; transform: rotate(45deg); }
+.brand-mark { display: block; flex: none; }
 .masthead-links { gap: clamp(1rem, 2.5vw, 2rem); font-size: .875rem; }
 .masthead-links a, .footer a { color: var(--muted); text-decoration-color: var(--line); }
 .masthead-links a:hover, .footer a:hover { color: var(--ink); text-decoration-color: currentColor; }

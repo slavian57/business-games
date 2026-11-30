@@ -40,15 +40,7 @@ a { color: inherit; text-underline-offset: .28em; }
   gap: 1.25rem;
 }
 .wordmark { display: inline-flex; align-items: center; gap: .55rem; font-weight: 750; text-decoration: none; }
-.brand-mark {
-  width: 1rem;
-  aspect-ratio: 1;
-  margin: 0 .25rem;
-  transform: rotate(45deg);
-  border: 1px solid var(--accent);
-  border-radius: .14rem;
-  background: linear-gradient(135deg, var(--accent) 49%, transparent 50%);
-}
+.brand-mark { display: block; flex: none; }
 .portfolio-link { color: var(--muted); font-size: .875rem; font-weight: 500; }
 .portfolio-link:hover { color: var(--danger); }
 .masthead-actions { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: .52rem; text-align: right; }

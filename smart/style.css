@@ -62,7 +62,7 @@ button { cursor: pointer; }
 .masthead a { color: #d4dccb; }
 .masthead a:hover { color: var(--accent); }
 .brand { display: inline-flex; align-items: center; gap: .65rem; font-weight: 650; white-space: nowrap; }
-.brand-icon { display: block; flex: none; }
+.brand-icon { display: block; flex: none; color-scheme: dark; }
 .masthead-actions { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: .55rem; text-align: end; }
 .intro {
   display: grid;
