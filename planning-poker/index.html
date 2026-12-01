@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Бесплатный покер планирования онлайн для 3–10 участников. Оценивайте задачи в story points, голосуйте закрытыми картами и сравнивайте оценки команды.">
+  <meta name="robots" content="max-image-preview:large">
+  <title>Покер планирования онлайн — оценка задач в story points</title>
+  <link rel="canonical" href="https://slavian57.github.io/business-games/planning-poker/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Инструменты менеджера">
+  <meta property="og:title" content="Покер планирования онлайн">
+  <meta property="og:description" content="Создайте комнату на 3–10 участников и оцените задачи классической колодой Planning Poker или своей шкалой.">
+  <meta property="og:url" content="https://slavian57.github.io/business-games/planning-poker/">
+  <meta property="og:image" content="https://slavian57.github.io/business-games/planning-poker/assets/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Покер планирования онлайн для 3–10 участников">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Покер планирования онлайн",
+      "alternateName": "Planning Poker",
+      "url": "https://slavian57.github.io/business-games/planning-poker/",
+      "image": "https://slavian57.github.io/business-games/planning-poker/assets/preview.jpg",
+      "description": "Бесплатный инструмент для командной оценки задач в story points. От 3 до 10 участников, классическая и своя колоды, закрытое голосование.",
+      "inLanguage": "ru",
+      "applicationCategory": "BusinessApplication",
+      "isAccessibleForFree": true
+    }
+  </script>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=no-chat">
+  <script defer src="../game-content.js"></script>
+  <script defer src="../play-history.js"></script>
+  <script defer src="../raci/last-signal/transport.js?v=poker"></script>
+  <script defer src="./vendor/peerjs-1.5.5.min.js"></script>
+  <script defer src="./recovery.js?v=no-chat"></script>
+  <script defer src="./room.js?v=no-chat"></script>
+  <script defer src="./view.js?v=no-chat"></script>
+  <script defer src="./game.js?v=no-chat"></script>
+</head>
+<body data-game-id="planning-poker" data-content-loading>
+  <svg class="icon-library" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="icon-back" viewBox="0 0 24 24">
+      <path d="m12 6-6 6 6 6M6 12h13"/>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" rx="2"/>
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+    </symbol>
+    <symbol id="icon-leave" viewBox="0 0 24 24">
+      <path d="M11 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5m5-11 4 4-4 4m-7-4h11"/>
+    </symbol>
+    <symbol id="icon-invite" viewBox="0 0 24 24">
+      <circle cx="9" cy="7.5" r="3.5"/>
+      <path d="M2.5 20v-2.5A4.5 4.5 0 0 1 7 13h4a4.5 4.5 0 0 1 4.5 4.5V20M19 8v6m-3-3h6"/>
+    </symbol>
+    <symbol id="icon-remove" viewBox="0 0 24 24">
+      <circle cx="9" cy="7.5" r="3.5"/>
+      <path d="M2.5 20v-2.5A4.5 4.5 0 0 1 7 13h4a4.5 4.5 0 0 1 4.5 4.5V20m.5-9h6"/>
+    </symbol>
+    <symbol id="icon-reconnect" viewBox="0 0 24 24">
+      <path d="m10 13 4-4m-6 6-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 0 1-1a3 3 0 0 1 4 4l-4 4a3 3 0 0 1-4 0" transform="translate(1 1)"/>
+    </symbol>
+    <symbol id="icon-cancel" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="icon-again" viewBox="0 0 24 24">
+      <path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/>
+    </symbol>
+  </svg>
+  <template id="roster-button">
+    <button type="button" class="icon-button"><svg aria-hidden="true"><use></use></svg></button>
+  </template>
+  <a class="skip" href="#main"><!--text:skip--></a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="./"><img src="./assets/favicon.svg" width="27" height="27" alt="">Инструменты менеджера</a>
+      <a href="https://slavian57.github.io/business-games/">Каталог игр</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <p id="content-error" role="alert" hidden>Не удалось загрузить страницу. Обновите её и попробуйте снова.</p>
+    <noscript>Для покера планирования нужен JavaScript.</noscript>
+    <section id="entry" class="entry">
+      <div class="intro">
+        <h1>Покер планирования онлайн<span>.</span></h1>
+        <p>Оцените задачи в story points вместе с командой. Каждый выбирает карту в закрытую, а ведущий открывает все оценки одновременно.</p>
+        <div class="facts"><span>3–10 участников</span><span>Классическая или своя колода</span></div>
+        <div class="plate" aria-hidden="true">
+          <div class="plate-ring"></div>
+          <div class="plate-cards">
+            <div class="hero-card" data-tone="low"><i>3</i><b>3</b><i>3</i></div>
+            <div class="hero-card" data-tone="medium"><i>8</i><b>8</b><i>8</i></div>
+            <div class="hero-card" data-tone="high"><i>20</i><b>20</b><i>20</i></div>
+          </div>
+          <span>Общий стол</span>
+        </div>
+      </div>
+      <div class="panel entry-panel">
+        <h2 id="entry-title" tabindex="-1"><!--text:entryTitle--></h2>
+        <label for="name"><!--text:name--></label>
+        <input id="name" maxlength="28" autocomplete="off" data-text-placeholder="namePlaceholder" aria-describedby="name-help">
+        <p id="name-help" class="muted"><!--text:nameHelp--></p>
+        <div id="entry-actions" class="actions">
+          <button id="create" class="primary"><!--text:create--></button>
+          <button id="show-join"><!--text:join--></button>
+        </div>
+        <form id="join-form" hidden>
+          <div id="join-code-field">
+            <label for="join-code"><!--text:inviteInput--></label>
+            <textarea id="join-code" rows="2" maxlength="160000" required spellcheck="false" autocomplete="off"></textarea>
+          </div>
+          <div class="actions">
+            <button class="primary" id="get-answer"><!--text:connectOnline--></button>
+            <button id="join-back" class="icon-button" type="button" data-text-aria-label="back">
+              <svg aria-hidden="true"><use href="#icon-back"/></svg>
+            </button>
+          </div>
+        </form>
+        <div id="guest-answer" hidden>
+          <div class="field-head">
+            <label for="answer-code"><!--text:answerOutput--></label>
+            <button class="icon-button" type="button" data-copy="answer-code" data-text-aria-label="copy">
+              <svg aria-hidden="true"><use href="#icon-copy"/></svg>
+            </button>
+          </div>
+          <textarea id="answer-code" class="code" rows="2" readonly spellcheck="false"></textarea>
+        </div>
+        <p id="entry-status" class="status" role="status"></p>
+        <details>
+          <summary><!--text:helpTitle--></summary>
+          <ol><li><!--text:help1--></li><li><!--text:help2--></li><li><!--text:help3--></li></ol>
+        </details>
+        <details id="network">
+          <summary><!--text:network--></summary>
+          <p><!--text:networkHelp--></p>
+          <label class="check"><input id="lan" type="checkbox"><!--text:lan--></label>
+          <label for="address"><!--text:address--></label>
+          <input id="address" autocomplete="off" inputmode="decimal" maxlength="15" spellcheck="false" data-text-placeholder="addressPlaceholder" aria-describedby="address-help">
+          <p class="muted" id="address-help"><!--text:addressHelp--></p>
+        </details>
+      </div>
+      <section class="poker-guide" aria-labelledby="poker-guide-title">
+        <h2 id="poker-guide-title">Как провести Planning Poker</h2>
+        <p>Scrum-команды используют покер планирования, чтобы сравнить задачи бэклога при его уточнении или подготовке к спринту.</p>
+        <ol class="poker-steps">
+          <li><strong>Соберите команду.</strong> Ведущий создаёт комнату и отправляет каждому участнику отдельное приглашение. Учётная запись для игры не нужна.</li>
+          <li><strong>Обсудите задачу.</strong> Уточните, что должно получиться, и определите, с какими уже знакомыми задачами её можно сравнить.</li>
+          <li><strong>Откройте карты.</strong> Попросите участников с крайними оценками объяснить свои допущения. При необходимости запустите повторное голосование.</li>
+        </ol>
+        <h2>Колода и итоговая оценка задачи</h2>
+        <p>Классическая колода похожа на шкалу Фибоначчи: 0, ½, 1, 2, 3, 5, 8, 13, 20, 40 и 100. Расстояние между крупными оценками растёт, чтобы команда не тратила время на мнимую точность. Ведущий может задать свою шкалу.</p>
+        <p>После раскрытия видно, сколько голосов получила каждая карта. Для сводки доступны среднее, медиана и режим «Между». Например, если среднее равно 9, режим «Между» покажет 8–13. Итоговую оценку задачи команда согласует после обсуждения.</p>
+        <details>
+          <summary>Что такое story points?</summary>
+          <p>Это относительная оценка задачи. Команда учитывает объём работы, сложность и неопределённость и сравнивает задачу с уже оценёнными. У разных команд одна и та же шкала может означать разный объём работы.</p>
+        </details>
+        <details>
+          <summary>Что означают карты «?», «∞» и «☕»?</summary>
+          <p>«?» означает, что задачу нужно уточнить, «∞» — что её стоит разбить на более мелкие части, а «☕» — предложение сделать перерыв. Эти карты видны в распределении и исключаются из числового расчёта.</p>
+        </details>
+        <details id="connection-data">
+          <summary>Подключения и данные</summary>
+          <p>Имена и задачи видят участники комнаты. Для восстановления после обновления браузер сохраняет состояние комнаты в хранилище вкладки. Введённое имя и время игры для истории каталога хранятся в этом браузере. Используйте псевдоним и избегайте персональных и конфиденциальных данных в названиях задач.</p>
+          <p>При подключении через интернет сервис PeerServer помогает браузерам найти друг друга, а STUN-сервис Google помогает установить прямое соединение. Они получают сетевые данные, необходимые для подключения. Имена, задачи, оценки и быстрые реакции передаются по WebRTC между браузером ведущего и браузерами участников. GitHub Pages регистрирует IP-адреса посетителей для безопасности.</p>
+          <p>В режиме «Только локальная сеть» браузеры обмениваются кодами вручную. Для повторного входа потребуется новое приглашение. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">Документация GitHub Pages</a>.</p>
+        </details>
+      </section>
+    </section>
+
+    <section id="room" hidden>
+      <div class="room-head">
+        <div>
+          <h1 id="room-title" tabindex="-1"></h1>
+          <p id="room-count" class="muted" role="status"></p>
+        </div>
+        <button id="leave" class="icon-button" type="button" data-text-aria-label="leave">
+          <svg aria-hidden="true"><use href="#icon-leave"/></svg>
+        </button>
+      </div>
+      <p id="room-status" class="status" role="status"></p>
+      <button id="retry" hidden></button>
+      <div class="room-layout" id="room-layout">
+        <div class="workspace">
+          <div id="lobby">
+            <section class="panel animal-panel" aria-labelledby="animal-title">
+              <div class="animal-head">
+                <h2 id="animal-title"><!--text:chooseAnimal--></h2>
+                <div class="actions">
+                  <button id="invite" class="icon-button" type="button" data-text-aria-label="invite" hidden>
+                    <svg aria-hidden="true"><use href="#icon-invite"/></svg>
+                  </button>
+                  <button id="ready" class="primary" hidden></button>
+                </div>
+              </div>
+              <fieldset class="animal-field" aria-labelledby="animal-title" aria-describedby="animal-help">
+                <div class="animals" id="animals"></div>
+              </fieldset>
+              <p class="muted" id="animal-help"><!--text:animalHelp--></p>
+              <p class="status" id="animal-status" role="status"></p>
+            </section>
+            <section class="panel">
+              <h2><!--text:members--></h2>
+              <ul class="roster" id="roster"></ul>
+            </section>
+            <section id="setup" class="panel" hidden>
+              <h2><!--text:deck--></h2>
+              <div class="deck-switch" role="group" data-text-aria-label="deck">
+                <button id="classic" aria-pressed="true"><!--text:classic--></button>
+                <button id="custom" aria-pressed="false"><!--text:custom--></button>
+              </div>
+              <div id="deck-preview" class="mini-deck"></div>
+              <div id="custom-deck" hidden>
+                <label for="cards-input"><!--text:cardsInput--></label>
+                <textarea id="cards-input" rows="2" maxlength="200" data-text-placeholder="cardsPlaceholder" aria-describedby="cards-help"></textarea>
+                <p id="cards-help" class="muted"><!--text:cardsHelp--></p>
+              </div>
+              <details class="analysis-settings" id="initial-analysis">
+                <summary id="initial-analysis-title"><!--text:analysisSettings--></summary>
+              </details>
+              <form id="start-form">
+                <label for="first-task"><!--text:firstTask--></label>
+                <input id="first-task" maxlength="100" data-text-placeholder="topicPlaceholder">
+                <button class="primary" id="start" disabled><!--text:start--></button>
+                <p id="start-help" class="muted" role="status"></p>
+              </form>
+            </section>
+            <section id="guest-deck" class="panel" hidden>
+              <h2><!--text:deck--></h2>
+              <div id="guest-deck-preview" class="mini-deck"></div>
+            </section>
+          </div>
+
+          <section id="invitation" class="panel" hidden>
+            <h2><!--text:invitation--></h2>
+            <p class="muted" id="invite-help"><!--text:inviteHelp--></p>
+            <div class="field-head">
+              <label for="invite-link"><!--text:invitation--></label>
+              <button class="icon-button" type="button" data-copy="invite-link" data-text-aria-label="copyLink">
+                <svg aria-hidden="true"><use href="#icon-copy"/></svg>
+              </button>
+            </div>
+            <textarea class="code" id="invite-link" rows="2" readonly spellcheck="false"></textarea>
+            <form id="accept-form">
+              <label for="reply"><!--text:reply--></label>
+              <textarea id="reply" rows="2" maxlength="100000" required spellcheck="false" autocomplete="off"></textarea>
+              <div class="actions">
+                <button class="primary" id="accept"><!--text:connect--></button>
+              </div>
+            </form>
+            <div class="actions">
+              <button id="manual-invite" type="button" hidden><!--text:manualInvite--></button>
+              <button id="cancel-invite" class="icon-button" type="button" data-text-aria-label="cancel">
+                <svg aria-hidden="true"><use href="#icon-cancel"/></svg>
+              </button>
+            </div>
+          </section>
+
+          <div id="game" data-play-area hidden>
+            <section class="panel table-panel" aria-labelledby="topic">
+              <div class="task-head">
+                <div><span id="round" class="round"></span><h2 id="topic"></h2></div>
+                <p id="vote-status" role="status"></p>
+              </div>
+              <div class="table">
+                <ul id="seats" class="seats" data-text-aria-label="members"></ul>
+                <div class="felt" aria-hidden="true"><span></span></div>
+                <section class="round-estimate" id="round-estimate" aria-labelledby="estimate-title" hidden>
+                  <div class="estimate-copy">
+                    <h3 id="estimate-title"><!--text:estimateTitle--></h3>
+                    <strong id="estimate-value"></strong>
+                    <p id="estimate-method"></p>
+                    <div id="estimate-scale" class="estimate-scale" aria-hidden="true">
+                      <span>0</span>
+                      <div><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                      <span>100</span>
+                    </div>
+                    <p id="estimate-caption"></p>
+                  </div>
+                  <div id="estimate-art" class="estimate-art" role="img"></div>
+                </section>
+              </div>
+              <div class="table-footer">
+                <div class="reactions" id="reactions" role="group" data-text-aria-label="reactions"></div>
+                <p class="sr-only" id="reaction-status" data-text-aria-label="reactionLive" role="status"></p>
+                <button id="reveal" class="primary" hidden><!--text:reveal--></button>
+              </div>
+              <p id="reveal-help" class="muted"></p>
+              <div id="recovery" hidden><ul id="offline" class="roster"></ul></div>
+            </section>
+            <section class="panel vote-panel" id="hand">
+              <h2><!--text:pick--></h2>
+              <p class="muted"><!--text:pickHelp--></p>
+              <div id="vote-cards" class="vote-cards" role="group" data-text-aria-label="deck"></div>
+            </section>
+            <section class="panel" id="results" hidden>
+              <h2 id="result-title"></h2>
+              <div class="results-layout">
+                <section aria-labelledby="distribution-title">
+                  <h3 id="distribution-title"><!--text:distribution--></h3>
+                  <ul id="result-list" class="distribution"></ul>
+                  <p id="analysis-advice" class="muted"></p>
+                </section>
+                <section aria-labelledby="stats-title">
+                  <h3 id="stats-title"><!--text:stats--></h3>
+                  <dl id="result-stats" class="result-stats" aria-live="polite"></dl>
+                  <p id="analysis-notes" class="muted"></p>
+                </section>
+              </div>
+              <details class="analysis-settings" id="final-analysis" hidden>
+                <summary id="final-analysis-title"><!--text:analysisSettings--></summary>
+                <fieldset class="analysis-controls" id="analysis-controls" aria-labelledby="final-analysis-title">
+                  <div>
+                    <label for="analysis-method"><!--text:analysisMethod--></label>
+                    <select id="analysis-method">
+                      <option value="mean"><!--text:mean--></option>
+                      <option value="median"><!--text:median--></option>
+                      <option value="between"><!--text:between--></option>
+                    </select>
+                    <p class="muted" id="between-help" hidden><!--text:betweenHelp--></p>
+                  </div>
+                  <label class="check trim-control">
+                    <input id="trim-votes" type="checkbox" aria-describedby="trim-help"><!--text:trimVotes-->
+                  </label>
+                  <p class="muted" id="trim-help"></p>
+                </fieldset>
+              </details>
+              <p class="muted" id="result-wait"><!--text:waitingNext--></p>
+              <form id="next-form" hidden>
+                <label for="next-task"><!--text:nextTopic--></label>
+                <input id="next-task" maxlength="100" data-text-placeholder="topicPlaceholder">
+                <div class="actions">
+                  <button class="primary" id="next"><!--text:next--></button>
+                  <button id="again" class="icon-button" type="button" data-text-aria-label="again">
+                    <svg aria-hidden="true"><use href="#icon-again"/></svg>
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+
+        <div id="room-network" class="panel" hidden></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

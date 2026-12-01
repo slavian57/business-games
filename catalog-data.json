@@ -14,6 +14,11 @@
       "name": "Kanban",
       "description": "Управление потоком и лимиты работы",
       "keywords": "канбан поток лимиты незавершённая работа wip"
+    },
+    "planning-poker": {
+      "name": "Planning Poker",
+      "description": "Командная оценка задач в story points",
+      "keywords": "покер планирования скрам scrum фибоначчи"
     }
   },
   "games": [
@@ -76,6 +81,17 @@
       "url": "./kanban/two-in-the-oven/",
       "cover": "./kanban/two-in-the-oven/assets/kitchen.webp",
       "roles": ["team-lead", "project-manager", "operations", "student"]
+    },
+    {
+      "id": "planning-poker",
+      "tool": "planning-poker",
+      "title": "Покер планирования",
+      "mode": "Командный инструмент для 3–10 участников",
+      "summary": "Соберите команду по ссылке, оцените задачи закрытыми картами и сравните голоса.",
+      "keywords": "покер планирование спринт scrum agile оценка бэклог стори поинты",
+      "url": "./planning-poker/",
+      "cover": "./planning-poker/assets/catalog-cover.jpg",
+      "roles": ["developer", "team-lead", "project-manager", "qa"]
     }
   ],
   "roles": {
