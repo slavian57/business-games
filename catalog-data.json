@@ -90,7 +90,7 @@
       "summary": "Соберите команду по ссылке, оцените задачи закрытыми картами и сравните голоса.",
       "keywords": "покер планирование спринт scrum agile оценка бэклог стори поинты",
       "url": "./planning-poker/",
-      "cover": "./planning-poker/assets/preview.jpg",
+      "cover": "./planning-poker/assets/catalog-cover-4x3.webp",
       "roles": ["developer", "team-lead", "project-manager", "qa"]
     }
   ],
