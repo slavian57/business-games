@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Практикум по методу «5 почему». Разберите учебный кейс или свою ситуацию, проверьте цепочку причин и скачайте протокол с планом действий.">
+  <title>5 почему — разбор причин и протокол</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="../game-content.js"></script>
+  <script defer src="../play-history.js"></script>
+  <script defer src="./game.js"></script>
+</head>
+<body data-game-id="five-whys">
+  <a class="skip" href="#workspace">К разбору</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="https://slavian57.github.io/#tools">
+        <img src="./assets/favicon.svg" alt="" width="24" height="24">
+        <span>Инструменты менеджера</span>
+      </a>
+      <a href="https://slavian57.github.io/business-games/">Каталог игр</a>
+    </div>
+  </header>
+
+  <section class="hero" aria-labelledby="page-title">
+    <div class="wrap hero-inner">
+      <div>
+        <h1 id="page-title">5 почему<span>.</span></h1>
+        <p>Найдите причину сбоя. Запишите, что изменить и как проверить результат.</p>
+        <a href="#method">Как работает метод</a>
+      </div>
+      <ol class="hero-example" aria-label="Пример цепочки причин">
+        <li><span>Проблема</span>Отчёт не пришёл вовремя</li>
+        <li><span>Почему?</span>Отправка ждала ручного запуска</li>
+        <li><span>Почему?</span>У отправки не было расписания</li>
+      </ol>
+    </div>
+  </section>
+
+  <main class="wrap body-wrap" id="workspace">
+    <p id="content-error" class="notice" role="alert" hidden>Не удалось загрузить кейсы. Обновите страницу, чтобы повторить попытку.</p>
+    <noscript><p class="notice">Включите JavaScript, чтобы заполнить и скачать протокол.</p></noscript>
+    <div class="workspace" id="app" data-play-area hidden>
+      <aside class="library" aria-labelledby="case-heading">
+        <h2 id="case-heading">Разборы</h2>
+        <div class="case-modes" role="group" aria-label="Режим разбора">
+          <button type="button" data-mode="mine" aria-pressed="true">Мои разборы</button>
+          <button type="button" data-mode="training" aria-pressed="false">Учебные кейсы</button>
+        </div>
+        <button type="button" id="new-case" class="secondary new-case" data-new-case hidden>Новый разбор</button>
+        <div id="case-list" class="case-list" role="group" aria-labelledby="case-heading"></div>
+        <p id="storage-note" class="storage-note" role="status">Разборы хранятся в этом браузере.</p>
+      </aside>
+
+      <section id="empty-desk" class="sheet" aria-labelledby="empty-heading" hidden>
+        <h2 id="empty-heading">Разберите свою ситуацию</h2>
+        <p class="stage-note">Запишите, что произошло, и соберите цепочку причин. К разбору можно вернуться позже.</p>
+        <div class="actions"><button type="button" class="primary" data-new-case>Новый разбор</button></div>
+      </section>
+
+      <div id="case-desk" class="desk">
+        <nav class="step-nav" aria-label="Этапы разбора">
+          <ol>
+            <li><button type="button" data-step="0"><span>1</span> Проблема</button></li>
+            <li><button type="button" data-step="1"><span>2</span> Причины</button></li>
+            <li><button type="button" data-step="2"><span>3</span> План</button></li>
+            <li><button type="button" data-step="3"><span>4</span> Протокол</button></li>
+          </ol>
+        </nav>
+
+        <div class="sheet">
+          <section id="problem-stage" aria-labelledby="problem-heading">
+            <h2 id="problem-heading" tabindex="-1">Что случилось?</h2>
+            <p class="stage-note">Опишите событие, которое можно проверить. Укажите, чего ожидали и что произошло.</p>
+            <form id="problem-form">
+              <label class="field" for="case-title">
+                <span>Название разбора</span>
+                <input id="case-title" name="title" maxlength="120" placeholder="Например, задержка утреннего отчёта" required>
+              </label>
+              <label class="field" for="problem">
+                <span>Проблема</span>
+                <textarea id="problem" name="problem" maxlength="1800" rows="3" placeholder="Когда произошёл сбой? Кого или чего он коснулся?" required></textarea>
+              </label>
+              <div class="actions">
+                <button class="primary" type="submit">К причинам</button>
+                <button class="quiet" type="button" id="reset-session">Начать разбор заново</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="causes-stage" aria-labelledby="causes-heading" hidden>
+            <h2 id="causes-heading" tabindex="-1">Цепочка причин</h2>
+            <p class="stage-note">Сначала спросите, почему случилась проблема. Затем задавайте тот же вопрос о предыдущем ответе. Гипотезы отмечайте, чтобы проверить позже.</p>
+            <details id="clues" class="clues">
+              <summary>Улики по кейсу <span id="clue-count"></span></summary>
+              <ol id="clue-list"></ol>
+              <button id="reveal-clue" class="secondary" type="button">Открыть улику</button>
+            </details>
+            <form id="causes-form">
+              <ol id="cause-list" class="cause-list"></ol>
+              <div class="cause-controls">
+                <button id="add-cause" class="secondary" type="button">Задать ещё «почему»</button>
+                <button id="remove-cause" class="quiet" type="button">Убрать последний ответ</button>
+              </div>
+              <div class="actions">
+                <button class="primary" type="submit">К плану действий</button>
+                <button class="quiet" type="button" data-back="0">К проблеме</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="plan-stage" aria-labelledby="plan-heading" hidden>
+            <h2 id="plan-heading" tabindex="-1">Что сделаем?</h2>
+            <p class="stage-note">Если причина подтверждена, запланируйте изменение. Если осталась гипотеза, запишите, как её проверите.</p>
+            <div class="finding">
+              <strong id="plan-root-label"></strong>
+              <p id="plan-root"></p>
+            </div>
+            <form id="plan-form">
+              <label class="field" for="action">
+                <span>Действие</span>
+                <textarea id="action" name="action" rows="2" maxlength="1500" placeholder="Что именно изменить или проверить?" required></textarea>
+              </label>
+              <div class="field-pair">
+                <label class="field" for="owner">
+                  <span>Ответственный</span>
+                  <input id="owner" name="owner" maxlength="120" placeholder="Имя или роль">
+                </label>
+                <label class="field" for="due">
+                  <span>Срок</span>
+                  <input id="due" name="due" type="date">
+                </label>
+              </div>
+              <label class="field" for="check">
+                <span>Как проверим результат</span>
+                <textarea id="check" name="check" rows="2" maxlength="1500" placeholder="Например, пять рабочих дней подряд отчёт приходит к 09:00" required></textarea>
+              </label>
+              <div class="actions">
+                <button class="primary" type="submit">Сформировать протокол</button>
+                <button class="quiet" type="button" data-back="1">К причинам</button>
+              </div>
+            </form>
+          </section>
+
+          <section id="report-stage" aria-labelledby="report-heading" hidden>
+            <div class="report-top">
+              <h2 id="report-heading" tabindex="-1">Протокол разбора</h2>
+              <div class="export-actions">
+                <button class="primary" id="download" type="button">Скачать TXT</button>
+                <button class="secondary" id="print" type="button">Печать / PDF</button>
+              </div>
+            </div>
+            <article id="report" class="report" aria-labelledby="report-title">
+              <header>
+                <h3 id="report-title"></h3>
+                <p id="report-date"></p>
+              </header>
+              <section>
+                <h4>Проблема</h4>
+                <p id="report-problem"></p>
+              </section>
+              <section>
+                <h4>Цепочка причин</h4>
+                <ol id="report-causes"></ol>
+              </section>
+              <section class="finding">
+                <h4 id="report-root-label"></h4>
+                <p id="report-root"></p>
+              </section>
+              <section>
+                <h4>План действий</h4>
+                <dl class="report-plan">
+                  <div><dt>Действие</dt><dd id="report-action"></dd></div>
+                  <div><dt>Ответственный</dt><dd id="report-owner"></dd></div>
+                  <div><dt>Срок</dt><dd id="report-due"></dd></div>
+                  <div><dt>Проверка результата</dt><dd id="report-check"></dd></div>
+                </dl>
+              </section>
+            </article>
+            <details id="example" class="example">
+              <summary>Сверить с примером разбора</summary>
+              <ol id="example-causes"></ol>
+              <p id="example-action"></p>
+            </details>
+            <div class="actions"><button class="quiet" type="button" data-back="2">Изменить план</button></div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <section class="method" id="method" aria-labelledby="method-heading">
+      <h2 id="method-heading">Как работает метод</h2>
+      <p>Начните с наблюдаемой проблемы и спросите, почему она произошла. Каждый следующий вопрос относится к предыдущему ответу. Сверяйте ответы с фактами и останавливайтесь, когда нашли причину, на которую можно повлиять, или определили, что стоит проверить дальше. Для этого может понадобиться больше или меньше пяти вопросов.</p>
+    </section>
+  </main>
+
+  <template id="case-template">
+    <button class="case-option" type="button">
+      <span class="case-name"></span>
+      <span class="case-meta"></span>
+    </button>
+  </template>
+  <template id="cause-template">
+    <li class="cause">
+      <fieldset>
+        <legend></legend>
+        <p class="cause-context"></p>
+        <label class="field"><span>Ответ</span><textarea data-cause-field="cause" maxlength="1200" rows="2" required></textarea></label>
+        <div class="cause-evidence">
+          <label class="field"><span>Статус причины</span>
+            <select data-cause-field="status">
+              <option value="hypothesis">Гипотеза</option>
+              <option value="confirmed">Подтверждена</option>
+            </select>
+          </label>
+          <label class="field"><span>Подтверждение или способ проверки (необязательно)</span><textarea data-cause-field="evidence" maxlength="1200" rows="2" placeholder="Журнал, наблюдение, интервью, эксперимент"></textarea></label>
+        </div>
+      </fieldset>
+    </li>
+  </template>
+</body>
+</html>

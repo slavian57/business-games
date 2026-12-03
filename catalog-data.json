@@ -19,6 +19,11 @@
       "name": "Planning Poker",
       "description": "Командная оценка задач в story points",
       "keywords": "покер планирования скрам scrum фибоначчи"
+    },
+    "five-whys": {
+      "name": "5 почему",
+      "description": "Поиск причин сбоя",
+      "keywords": "5 why 5 whys пять почему rca root cause analysis"
     }
   },
   "games": [
@@ -92,6 +97,17 @@
       "url": "./planning-poker/",
       "cover": "./planning-poker/assets/catalog-cover-4x3.webp",
       "roles": ["developer", "team-lead", "project-manager", "qa"]
+    },
+    {
+      "id": "five-whys",
+      "tool": "five-whys",
+      "title": "5 почему",
+      "mode": "Интерактивный практикум",
+      "summary": "Разберите учебный кейс или свой рабочий сбой. Проверьте причины по фактам и скачайте протокол с планом действий.",
+      "keywords": "разбор инцидента расследование корневая причина гипотезы протокол",
+      "url": "./five-whys/",
+      "cover": "./five-whys/assets/catalog-cover-4x3.webp",
+      "roles": ["team-lead", "project-manager", "qa", "operations", "support"]
     }
   ],
   "roles": {
@@ -125,6 +141,13 @@
       "title": "Золотая маргарита",
       "description": "Выдайте вовремя не менее 80% заказов второй смены. В текущей партии нужно успеть с 7 из 8.",
       "image": "./kanban/two-in-the-oven/assets/golden-margherita.webp"
+    },
+    {
+      "game": "five-whys",
+      "key": "portfolio.games.five-whys.first-protocol.expiresAt",
+      "title": "Первый протокол",
+      "description": "Сформируйте протокол по учебному кейсу или своему разбору.",
+      "image": "./five-whys/assets/first-protocol.webp"
     }
   ]
 }
