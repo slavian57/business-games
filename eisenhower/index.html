@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Разложите задачи по матрице Эйзенхауэра и проведите команду через три рабочих дня. Игра для одного человека.">
+  <meta property="og:title" content="Календарь на разрыв">
+  <meta property="og:image" content="https://slavian57.github.io/business-games/eisenhower/assets/cover.webp">
+  <title>Календарь на разрыв — игра по матрице Эйзенхауэра</title>
+  <link rel="icon" href="icon.svg?v=common-stroke" type="image/svg+xml" sizes="any">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="../game-content.js"></script>
+  <script defer src="../play-history.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body data-game-id="eisenhower-calendar">
+  <header class="mast wrap">
+    <nav>
+      <a class="brand" href="./"><img src="icon.svg?v=common-stroke" width="24" height="24" alt="">Бизнес-игра</a>
+      <a class="catalog-link" href="../#catalog">Каталог игр</a>
+    </nav>
+  </header>
+  <main class="wrap" data-play-area>
+    <section id="intro" class="opening">
+      <div>
+        <h1>Календарь<br>на разрыв</h1>
+        <p class="lead">К среде нужно подписать договор, подготовить собеседования и запустить площадку. У вас два свободных часа в день.</p>
+        <button id="start" class="primary" type="button">Начать понедельник <span aria-hidden="true">→</span></button>
+        <details id="method">
+          <summary>Что такое матрица Эйзенхауэра?</summary>
+          <p>Матрица помогает распределять задачи по важности и срочности. Важность зависит от цели, срочность — от последствий задержки.</p>
+          <dl class="method-grid">
+            <div><dt>Важно и срочно</dt><dd>Подпишите договор до приезда курьера.</dd></div>
+            <div><dt>Важно и может подождать</dt><dd>Выделите время на подготовку собеседований.</dd></div>
+            <div><dt>Менее важно и срочно</dt><dd>Поручите коллеге оформить пропуска к обеду.</dd></div>
+            <div><dt>Менее важно и может подождать</dt><dd>Откажитесь от показа сервиса, который пока не нужен.</dd></div>
+          </dl>
+        </details>
+        <noscript>Включите JavaScript, чтобы начать игру.</noscript>
+      </div>
+      <figure><img src="assets/cover.webp" width="960" height="720" alt=""></figure>
+    </section>
+
+    <section id="play" hidden aria-labelledby="day-title">
+      <div class="game-head">
+        <h2 id="day-title" tabindex="-1"></h2>
+        <ol class="days" aria-label="Дни игры"><li>Пн</li><li>Вт</li><li>Ср</li></ol>
+      </div>
+      <div class="resources" aria-label="Свободные ресурсы">
+        <span id="hours"></span><span id="tomorrow" hidden></span><span id="help" hidden></span>
+      </div>
+      <div class="dispatch" id="dispatch">
+        <img id="portrait" src="assets/vera.webp" width="80" height="80" alt="">
+        <div><p id="speaker" class="speaker"></p><p id="dialogue" aria-live="polite"></p></div>
+      </div>
+      <p class="morning" id="morning" hidden></p>
+
+      <div class="table">
+        <section class="inbox" aria-labelledby="inbox-title">
+          <h3 id="inbox-title">Входящие</h3>
+          <div id="inbox" class="cards"></div>
+        </section>
+        <section class="board" aria-labelledby="board-title">
+          <h3 id="board-title">Матрица Эйзенхауэра</h3>
+          <div class="grid">
+            <section class="zone" data-action="today">
+              <button type="button" class="zone-button"><strong>Важно и срочно</strong><span>Сделать сегодня</span></button>
+              <div class="cards"></div>
+            </section>
+            <section class="zone" data-action="plan">
+              <button type="button" class="zone-button"><strong>Важно и может подождать</strong><span>Запланировать на завтра</span></button>
+              <div class="cards"></div>
+            </section>
+            <section class="zone" data-action="delegate">
+              <button type="button" class="zone-button"><strong>Менее важно и срочно</strong><span>Передать Вере</span></button>
+              <div class="cards"></div>
+            </section>
+            <section class="zone" data-action="skip">
+              <button type="button" class="zone-button"><strong>Менее важно и может подождать</strong><span>Отказаться</span></button>
+              <div class="cards"></div>
+            </section>
+          </div>
+        </section>
+      </div>
+
+      <div class="controls">
+        <div>
+          <p id="notice" role="status"></p>
+          <button type="button" class="text-button" id="return" hidden>Вернуть во входящие</button>
+        </div>
+        <button class="primary" type="button" id="commit">Завершить день</button>
+      </div>
+    </section>
+
+    <section id="report" hidden aria-labelledby="report-title">
+      <h2 id="report-title" tabindex="-1"></h2>
+      <div class="report-layout">
+        <div>
+          <p id="report-lead" class="lead"></p>
+          <section id="achievement" class="award" aria-labelledby="award-title" hidden>
+            <img src="assets/all-on-track.webp" width="72" height="72" alt="">
+            <div>
+              <p class="award-label">Медаль получена</p>
+              <h3 id="award-title">Всё по плану</h3>
+              <p id="award-storage"></p>
+              <a id="award-history" href="../#achievements-title">Мои достижения</a>
+            </div>
+          </section>
+          <ul id="events" class="events"></ul>
+          <div class="report-actions"><button class="primary" type="button" id="advance"></button><a id="catalog" href="../?tool=eisenhower#catalog" hidden>В каталог игр</a></div>
+        </div>
+        <aside><h3>Цели</h3><ul id="report-goals" class="goal-list"></ul></aside>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>

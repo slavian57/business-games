@@ -1,5 +1,10 @@
 {
   "tools": {
+    "eisenhower": {
+      "name": "Матрица Эйзенхауэра",
+      "description": "Срочность, важность и выбор приоритетов",
+      "keywords": "eisenhower matrix эйзенхауэр приоритизация делегирование тайм-менеджмент"
+    },
     "raci": {
       "name": "RACI",
       "description": "Матрица ролей и ответственности",
@@ -27,6 +32,22 @@
     }
   },
   "games": [
+    {
+      "id": "eisenhower-calendar",
+      "tool": "eisenhower",
+      "title": "Календарь на разрыв",
+      "mode": "Одиночная стратегия · три игровых дня",
+      "summary": "До запуска площадки три дня, а в календаре по два свободных часа. Раскладывайте карточки по матрице Эйзенхауэра, договаривайтесь с Верой и решайте, сколько времени уступить продажам.",
+      "keywords": "календарь планирование время руководитель срочное важное",
+      "url": "./eisenhower/",
+      "cover": "./eisenhower/assets/cover.webp",
+      "roles": [
+        "team-lead",
+        "project-manager",
+        "student",
+        "personal"
+      ]
+    },
     {
       "id": "raci-friday-13",
       "tool": "raci",
@@ -121,6 +142,13 @@
     "personal": "Для личных целей"
   },
   "achievements": [
+    {
+      "game": "eisenhower-calendar",
+      "key": "portfolio.games.eisenhower.all-on-track.expiresAt",
+      "title": "Всё по плану",
+      "description": "Выполните все три цели за одну партию. Подпишите договор, подготовьте собеседования и запустите площадку в срок.",
+      "image": "./eisenhower/assets/all-on-track.webp"
+    },
     {
       "game": "raci-friday-13",
       "key": "portfolio.games.raci.friday-13.champion.expiresAt",
