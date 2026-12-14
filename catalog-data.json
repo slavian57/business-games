@@ -1,5 +1,10 @@
 {
   "tools": {
+    "solar-station": {
+      "name": "Пять инструментов управления",
+      "description": "SMART, SBI, GROW, ADKAR и SCARF",
+      "keywords": "зеркала оптика космос ракета 3d"
+    },
     "eisenhower": {
       "name": "Матрица Эйзенхауэра",
       "description": "Срочность, важность и выбор приоритетов",
@@ -32,6 +37,19 @@
     }
   },
   "games": [
+    {
+      "id": "solar-station",
+      "tool": "solar-station",
+      "title": "Пусковой контур",
+      "mode": "Одиночная 3D-головоломка",
+      "summary": "Поверните зеркала, зарядите пять станций и запустите «Цель». В космосе возьмите управление ракетой на себя.",
+      "keywords": "космическая станция лазер головоломка полёт wasd webgl",
+      "url": "./solar-station/",
+      "cover": "./solar-station/assets/catalog-cover.webp",
+      "featured": true,
+      "recommendation": "Рекомендуется играть на ПК",
+      "roles": ["developer", "team-lead", "project-manager", "student", "personal"]
+    },
     {
       "id": "eisenhower-calendar",
       "tool": "eisenhower",
@@ -142,6 +160,13 @@
     "personal": "Для личных целей"
   },
   "achievements": [
+    {
+      "game": "solar-station",
+      "key": "portfolio.games.solar-station.orbit.expiresAt",
+      "title": "Курс на ВЕ",
+      "description": "Соберите все пять контуров зеркал и завершите полёт ракеты «Цель».",
+      "image": "./solar-station/assets/orbit-medal.webp"
+    },
     {
       "game": "eisenhower-calendar",
       "key": "portfolio.games.eisenhower.all-on-track.expiresAt",

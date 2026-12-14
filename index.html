@@ -6,10 +6,10 @@
   <meta name="description" content="Небольшие игры по инструментам управления. Найдите игру по названию или методу и следите за своей историей прохождений.">
   <title>Игры по управлению</title>
   <link rel="icon" href="./assets/favicon.svg?v=common-stroke" type="image/svg+xml" sizes="any">
-  <link rel="stylesheet" href="./catalog.css?v=poker-cover-4x3">
+  <link rel="stylesheet" href="./catalog.css?v=solar-station">
   <script src="./game-content.js?v=content" defer></script>
   <script src="./play-history.js" defer></script>
-  <script src="./catalog.js?v=sbi" defer></script>
+  <script src="./catalog.js?v=solar-station" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#catalog">К поиску игр</a>
@@ -17,6 +17,7 @@
     <div class="shell masthead-inner">
       <a class="brand" href="./"><img class="brand-mark" src="./assets/favicon.svg?v=common-stroke" width="24" height="24" alt="">Игры по управлению</a>
       <nav class="masthead-links" aria-label="Разделы сайта">
+        <a href="./?tool=solar-station#catalog">3D-игра</a>
         <a href="#history">Моя история</a>
         <a class="portfolio-link" href="https://slavian57.github.io/#tools">Инструменты в портфолио</a>
       </nav>
@@ -57,6 +58,7 @@
         </div>
         <p id="catalog-error" role="alert" hidden>Каталог не загрузился. Обновите страницу.</p>
         <noscript>
+          <p><a href="./solar-station/">Пусковой контур</a></p>
           <p><a href="./planning-poker/">Покер планирование</a></p>
           <p>Для поиска и истории игр включите JavaScript.</p>
         </noscript>
@@ -85,6 +87,17 @@
 
   <footer class="shell footer"><a href="https://slavian57.github.io/#tools">К инструментам управления в портфолио</a></footer>
 
+  <template id="showcase-template">
+    <article class="game-showcase">
+      <div class="game-showcase-art"><img alt="" width="1280" height="854"></div>
+      <div class="game-showcase-copy">
+        <h3></h3>
+        <p class="game-showcase-meta"><span class="game-showcase-format">3D</span><span class="game-showcase-device"></span></p>
+        <p class="game-showcase-summary"></p>
+        <a class="button feature-button"><span>Играть</span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </article>
+  </template>
   <template id="game-group-template">
     <section class="game-group">
       <div class="group-heading"><h3></h3><p></p><span class="group-count"></span></div>

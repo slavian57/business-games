@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c25">
+  <meta name="description" content="Соберите цепочки зеркал, проведите импульсы к пяти станциям и запустите ракету «Цель».">
+  <title>Солнечная станция · Пусковой контур</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="../game-content.js" defer></script>
+  <script src="../play-history.js" defer></script>
+  <script type="module" src="./game.mjs"></script>
+</head>
+<body data-game-id="solar-station">
+  <main class="shell">
+    <header class="top">
+      <a href="../#catalog">← Каталог игр</a>
+      <a href="https://slavian57.github.io/#tools">Инструменты управления ↗</a>
+    </header>
+    <div class="intro">
+      <h1>Пусковой контур</h1>
+      <p>У каждой станции свой код. Проведите луч через нужные зеркала по порядку, затем отправьте импульс. Пять зарядов запустят ракету «Цель».</p>
+    </div>
+    <div class="layout">
+      <section class="playfield" aria-label="Игровое поле" data-play-area>
+        <div class="stage" data-stage>
+          <canvas data-canvas aria-hidden="true"></canvas>
+          <div class="labels" data-labels role="group" aria-label="Зеркала"></div>
+          <div class="readout"><span data-phase>Площадка</span><span class="ray-state" data-beam>Солнечный луч</span></div>
+          <p class="loading" data-loading role="status">Загружаем площадку…</p>
+          <div class="camera" data-camera hidden>
+            <button type="button" data-view="out" aria-label="Отдалить камеру"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+            <button type="button" data-view="in" aria-label="Приблизить камеру"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12h12m-6-6v12"/></svg></button>
+            <button type="button" data-view="-1" aria-label="Повернуть камеру влево"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+            <button type="button" data-view="top" aria-label="Посмотреть сверху"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v14H4zM8 15l4-6 4 6"/></svg></button>
+            <button type="button" data-view="home" aria-label="Вернуть исходный ракурс"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2"/></svg></button>
+            <button type="button" data-view="1" aria-label="Повернуть камеру вправо"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+          </div>
+          <p class="flight-help" data-pilot-hint hidden><kbd>WASD</kbd> или стрелки <span>управление ракетой</span></p>
+          <a class="planet-link" data-planet href="https://slavian57.github.io/" aria-label="Планета ВЕ, открыть портфолио" title="Открыть портфолио" hidden></a>
+          <button type="button" class="return-pad" data-return hidden>К площадке</button>
+          <noscript><p class="loading">Включите JavaScript, чтобы открыть площадку.</p></noscript>
+        </div>
+        <div class="control-note" data-controls hidden>
+          <div class="aim-controls">
+            <p class="with-keys"><kbd>1–9</kbd> зеркало <kbd>WASD</kbd> или стрелки <kbd>Shift</kbd> точнее</p>
+            <p class="with-keys camera-help">ЛКМ по фону вращает · ПКМ сдвигает · колесо приближает</p>
+            <p class="with-touch">Тяните зеркало для наведения, а фон для смены ракурса.</p>
+            <p class="angles"><strong data-focus>Kanban</strong> <span data-angles></span> <span data-face hidden></span></p>
+            <button type="button" class="flip" data-flip aria-keyshortcuts="F" hidden>Сменить грань <kbd aria-hidden="true">F</kbd></button>
+          </div>
+          <div class="pulse-actions">
+            <button type="button" data-pulse class="fire" aria-keyshortcuts="Space">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h5m5 0h8M9 16l2.4-8 2.4 8L16 8"/></svg>
+              <span>Подать импульс</span><kbd aria-hidden="true">Пробел</kbd>
+            </button>
+            <button type="button" data-sound aria-label="Звук" aria-pressed="true" hidden><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="on" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg><span aria-hidden="true">Звук вкл.</span></button>
+          </div>
+        </div>
+      </section>
+      <aside class="telemetry" aria-labelledby="energy-title">
+        <div class="energy-head"><h2 id="energy-title">Заряд ракеты</h2><strong data-score aria-label="Заряжено 0 из 5">0 / 5</strong></div>
+        <div class="decoder" data-decoder hidden>
+          <div class="decoder-head"><strong data-target>SMART</strong><span data-code-count></span></div>
+          <ol class="code" data-code aria-label="Порядок зеркал"></ol>
+          <p class="route-tip" data-tip></p>
+          <div class="sight" data-sight hidden>
+            <span class="sight-cross" aria-hidden="true"><i></i></span>
+            <div><p data-sight-name></p><p data-sight-keys></p></div>
+          </div>
+          <button type="button" class="aim-guide" data-show-guide aria-pressed="true">Скрыть схему</button>
+        </div>
+        <ul class="stations" data-stations></ul>
+        <p data-status role="status" class="status">Начните с Kanban. Первые два зеркала уже поймали луч.</p>
+        <section class="flight-award" data-award aria-labelledby="award-title" hidden>
+          <img src="./assets/orbit-medal.webp" width="72" height="72" alt="" loading="lazy">
+          <div>
+            <h3 id="award-title">Медаль «Курс на ВЕ»</h3>
+            <p data-award-note role="status"></p>
+            <a data-award-history href="../#achievements-title">Мои достижения</a>
+          </div>
+        </section>
+        <button type="button" data-reset class="reset" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg>Начать заново</button>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

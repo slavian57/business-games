@@ -8,6 +8,7 @@
   const groups = document.querySelector('#game-groups');
   const results = document.querySelector('#result-count');
   const empty = document.querySelector('#no-results');
+  const showcaseTemplate = document.querySelector('#showcase-template');
   const groupTemplate = document.querySelector('#game-group-template');
   const cardTemplate = document.querySelector('#game-card-template');
   const historyList = document.querySelector('#history-list');
@@ -34,17 +35,29 @@
       const tool = tools[game.tool];
       const status = game.url ? '' : developmentLabel;
       const tags = game.roles.map(role => roles[role]);
-      const searchable = normalize([game.title, game.mode, game.summary, game.keywords, tool.name, tool.description, tool.keywords, status, ...tags].join(' '));
+      const searchable = normalize([game.title, game.mode, game.summary, game.keywords, game.recommendation, tool.name, tool.description, tool.keywords, status, ...tags].join(' '));
       return terms.every(term => searchable.includes(term));
     });
 
     const byTool = new Map();
+    const content = document.createDocumentFragment();
     for (const game of matches) {
+      if (game.featured && game.url) {
+        const showcase = showcaseTemplate.content.cloneNode(true);
+        showcase.querySelector('img').src = game.cover;
+        showcase.querySelector('h3').textContent = game.title;
+        showcase.querySelector('.game-showcase-device').textContent = game.recommendation;
+        showcase.querySelector('.game-showcase-summary').textContent = game.summary;
+        const link = showcase.querySelector('a');
+        link.href = game.url;
+        link.setAttribute('aria-label', `Играть в «${game.title}»`);
+        content.append(showcase);
+        continue;
+      }
       if (!byTool.has(game.tool)) byTool.set(game.tool, []);
       byTool.get(game.tool).push(game);
     }
 
-    const content = document.createDocumentFragment();
     for (const [toolId, entries] of byTool) {
       const group = groupTemplate.content.cloneNode(true);
       group.querySelector('h3').textContent = tools[toolId].name;
@@ -134,6 +147,7 @@
 
     achievementList.replaceChildren(...earned.map(achievement => {
       const entry = achievementTemplate.content.cloneNode(true);
+      entry.firstElementChild.dataset.game = achievement.game;
       const details = entry.querySelector('details');
       details.dataset.key = achievement.key;
       details.open = open.has(achievement.key);
