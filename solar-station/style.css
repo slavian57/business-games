@@ -31,8 +31,10 @@ svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.65; strok
 
 .shell { max-width: 1570px; margin-inline: auto; padding: 0 clamp(16px, 3.3vw, 48px) 25px; }
 .top { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-block: 9px; }
-.top a { display: inline-flex; align-items: center; min-height: 36px; font-size: .79rem; color: var(--dim); }
-.top a:hover { color: var(--warm); }
+.top a, .lesson-open { display: inline-flex; align-items: center; min-height: 36px; font-size: .79rem; color: var(--dim); }
+.top a:hover, .lesson-open:hover:not(:disabled) { color: var(--warm); }
+.lesson-open { margin-left: auto; padding: 0 8px; border: 0; background: none; text-decoration: underline; text-underline-offset: .24em; }
+body[data-tutorial] .lesson-open { display: none; }
 .intro { display: flex; justify-content: space-between; align-items: end; gap: 22px; padding-block: clamp(17px, 2.5vw, 32px); }
 .intro h1 { margin: 0; font-size: clamp(2.15rem, 4vw, 4rem); line-height: 1.06; letter-spacing: -.038em; font-weight: 660; color: var(--warm); }
 .intro p { max-width: 46ch; margin: 0 0 1px; color: var(--dim); font-size: .9rem; line-height: 1.5; }
@@ -42,7 +44,9 @@ svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.65; strok
 canvas, .labels { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 canvas { touch-action: none; cursor: grab; }
 canvas[data-mirror-hover] { cursor: pointer; }
+canvas[data-rocket-hover] { cursor: grab; }
 canvas:active { cursor: grabbing; }
+.stage[data-rocking] canvas { cursor: grabbing; }
 .stage[data-orbiting] canvas, .stage[data-orbiting] .label { cursor: grabbing; }
 .stage[data-panning] canvas, .stage[data-panning] .label { cursor: move; }
 .labels { pointer-events: none; }
@@ -57,6 +61,17 @@ canvas:active { cursor: grabbing; }
 .label[data-role="station"]::before { content: ''; width: 5px; height: 5px; border: 1px solid currentColor; border-radius: 50%; }
 .label[data-charged]::before { background: currentColor; }
 .label[data-active] { color: var(--ink); background: var(--station); }
+.rocket-action { position: absolute; z-index: 4; left: 12px; bottom: 12px; padding: 8px 12px; min-height: 44px; border: 1px solid var(--warm); border-radius: 6px; background: var(--panel); color: var(--warm); font-size: .79rem; }
+.rocket-action:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
+.rocket-reaction { position: absolute; z-index: 4; inset: 0 auto auto 0; pointer-events: none; }
+.rocket-reaction > span { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #ffc08f; border-radius: 50%; background: #192b35; box-shadow: 0 4px 11px #101c2580; font: 1.55rem/1 "Segoe UI Emoji", "Apple Color Emoji", sans-serif; animation: pilot-reaction 180ms ease-out both; }
+@keyframes pilot-reaction {
+  from { transform: translateY(3px) scale(.8); }
+  to { transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rocket-reaction > span { animation: none; }
+}
 .readout { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 15px 20px; background: linear-gradient(#101e28dd, #101e2800); color: var(--light); pointer-events: none; font-size: .75rem; font-weight: 650; }
 .ray-state { color: var(--warm); max-width: 71%; text-align: right; }
 .ray-state::before { content: ''; display: inline-block; width: 12px; height: 2px; margin: 0 6px .2em 0; background: var(--warm); }
@@ -152,6 +167,37 @@ kbd { font: inherit; }
 .reset:hover:not(:disabled) { color: var(--warm); }
 .reset svg { width: 17px; height: 17px; }
 
+/* Tutorial */
+body[data-tutorial] .layout { grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 350px); }
+body[data-tutorial] :is(.telemetry, .camera, .readout, .control-note) { display: none; }
+.stage[data-lesson] { border-radius: 12px; border-color: #727977; }
+.stage[data-lesson] .label:not([data-lesson-focus]) { filter: grayscale(1); opacity: .31; }
+.stage[data-lesson] canvas { cursor: default; touch-action: pan-y; }
+.stage[data-lesson="mirror"] canvas { cursor: grab; touch-action: none; }
+.stage[data-lesson="rocket"] canvas { touch-action: none; }
+.stage[data-lesson="rocket"] canvas[data-rocket-hover] { cursor: grab; }
+.stage[data-lesson="rocket"][data-rocking] canvas { cursor: grabbing; }
+.stage[data-lesson="mirror"] canvas:active { cursor: grabbing; }
+.label[data-lesson-focus] { z-index: 3; background: var(--warm); color: var(--ink); border-color: var(--warm); }
+.lesson { padding: clamp(14px, 1.65vw, 24px); border: 1px solid #6f725f; border-radius: 12px; background: var(--panel); }
+.lesson-top, .lesson-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lesson-top { color: var(--dim); font-size: .76rem; font-variant-numeric: tabular-nums; }
+.lesson h2 { margin: 12px 0 8px; color: var(--warm); font-size: clamp(1.34rem, 2vw, 1.8rem); line-height: 1.14; letter-spacing: -.025em; }
+.lesson h2:focus { outline: none; }
+.lesson p { margin: 0; color: var(--light); font-size: .88rem; line-height: 1.5; }
+.lesson p.lesson-route { margin-top: 9px; color: var(--warm); font-weight: 650; }
+.lesson p.lesson-keys { margin-top: 8px; color: var(--dim); font-size: .8rem; }
+.lesson p.lesson-warning { margin-top: 12px; padding: 8px 10px; border: 1px solid #977753; border-radius: 6px; background: #2a2b28; color: #fff0d9; font-size: .8rem; line-height: 1.4; }
+.lesson-warning strong { display: block; margin-bottom: 3px; color: var(--warm); font-weight: 650; }
+.lesson kbd { border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+.lesson-nav { margin-top: 16px; }
+.lesson-link, .lesson-next { min-height: 44px; border: 0; font-size: .8rem; touch-action: manipulation; }
+.lesson-link { padding: 0 4px; background: none; color: var(--dim); text-decoration: underline; text-underline-offset: .25em; }
+.lesson-link:hover:not(:disabled) { color: var(--warm); }
+.lesson-link:disabled { visibility: hidden; }
+.lesson-next { padding: 0 16px; border-radius: 6px; background: var(--warm); color: var(--ink); font-weight: 700; }
+.lesson-next:hover { background: #ffe2af; }
+
 @media (max-width: 740px) {
   .top { padding-block: 4px; }
   .intro { display: block; }
@@ -170,6 +216,14 @@ kbd { font: inherit; }
   .fire { flex: 1; }
   .telemetry { padding-top: 10px; }
   .status { min-height: auto; }
+  .top { gap: 6px; }
+  .top a, .lesson-open { font-size: .7rem; }
+  .lesson-open { padding-inline: 3px; }
+  body[data-tutorial] .intro p { display: none; }
+  body[data-tutorial] .layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .stage[data-lesson] { height: clamp(220px, 67vw, 400px); }
+  .lesson h2 { margin-top: 4px; }
+  .lesson-nav { margin-top: 11px; }
 }
 
 @media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
@@ -178,5 +232,6 @@ kbd { font: inherit; }
 
 @media (pointer: coarse) {
   .with-keys, .fire kbd, .mirror-key { display: none; }
+  .lesson .lesson-keys { display: none; }
   .control-note .with-touch { display: block; }
 }

@@ -6,15 +6,16 @@
   <meta name="theme-color" content="#101c25">
   <meta name="description" content="Соберите цепочки зеркал, проведите импульсы к пяти станциям и запустите ракету «Цель».">
   <title>Солнечная станция · Пусковой контур</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=warning">
   <script src="../game-content.js" defer></script>
   <script src="../play-history.js" defer></script>
-  <script type="module" src="./game.mjs"></script>
+  <script type="module" src="./game.mjs?v=current"></script>
 </head>
 <body data-game-id="solar-station">
   <main class="shell">
     <header class="top">
       <a href="../#catalog">← Каталог игр</a>
+      <button type="button" class="lesson-open" data-lesson-open aria-controls="lesson" hidden>Как играть</button>
       <a href="https://slavian57.github.io/#tools">Инструменты управления ↗</a>
     </header>
     <div class="intro">
@@ -26,6 +27,8 @@
         <div class="stage" data-stage>
           <canvas data-canvas aria-hidden="true"></canvas>
           <div class="labels" data-labels role="group" aria-label="Зеркала"></div>
+          <button type="button" class="rocket-action" data-rocket-action hidden>Качнуть ракету</button>
+          <span class="rocket-reaction" data-rocket-reaction role="img" aria-label="Пилот сердится" hidden><span aria-hidden="true">😠</span></span>
           <div class="readout"><span data-phase>Площадка</span><span class="ray-state" data-beam>Солнечный луч</span></div>
           <p class="loading" data-loading role="status">Загружаем площадку…</p>
           <div class="camera" data-camera hidden>
@@ -56,6 +59,26 @@
             </button>
             <button type="button" data-sound aria-label="Звук" aria-pressed="true" hidden><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path class="on" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="off" d="m17 10 4 4m0-4-4 4"/></svg><span aria-hidden="true">Звук вкл.</span></button>
           </div>
+        </div>
+      </section>
+      <section id="lesson" class="lesson" data-lesson-panel aria-labelledby="lesson-title" hidden>
+        <div class="lesson-top">
+          <span data-lesson-count></span>
+          <button type="button" class="lesson-link" data-lesson-skip>Пропустить</button>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="lesson-title" data-lesson-title tabindex="-1"></h2>
+          <p data-lesson-copy></p>
+          <p class="lesson-route" data-lesson-route hidden></p>
+          <p class="lesson-keys" data-lesson-keys hidden>На клавиатуре <kbd>WASD</kbd> или стрелки.</p>
+          <p class="lesson-warning" data-lesson-warning hidden>
+            <strong>Просьба пилота</strong>
+            Ни в коем случае не направляйте луч на ракету и не трясите её.
+          </p>
+        </div>
+        <div class="lesson-nav">
+          <button type="button" class="lesson-link" data-lesson-back>Назад</button>
+          <button type="button" class="lesson-next" data-lesson-next>Далее</button>
         </div>
       </section>
       <aside class="telemetry" aria-labelledby="energy-title">

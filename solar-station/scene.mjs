@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js';
 import { source, mirrors, stations, shields, size, point } from './optics.mjs';
-import { departureStart, launchDuration, makeRocket, pilotEnd, reducedLaunchDuration } from './rocket.mjs';
+import { departureStart, launchDuration, makeRocket, pilotEnd, reducedLaunchDuration } from './rocket.mjs?v=current';
 import { loadBrandMark, makeSpace } from './space.mjs';
 
 const yAxis = point(0, 1, 0);
@@ -13,6 +13,7 @@ const brass = solid(0xa8714a);
 const glass = solid(0x7aaab8, .26, .44);
 const amberGlass = solid(0xd99f66, .32, .36);
 const amber = light(0xffcb82);
+const currentShape = new T.SphereGeometry(1, 12, 8);
 
 function model(parent, geometry, material, at, shadow = false) {
   const mesh = new T.Mesh(geometry, material);
@@ -21,6 +22,12 @@ function model(parent, geometry, material, at, shadow = false) {
   mesh.receiveShadow = true;
   parent.add(mesh);
   return mesh;
+}
+
+function group(parent) {
+  const root = new T.Group();
+  parent.add(root);
+  return root;
 }
 
 function block(parent, material, at, width, height, depth, shadow = false) {
@@ -131,14 +138,25 @@ function receiver(world, { at, color }) {
   const from = point(x, .085, z);
   const to = from.clone().setY(0).setLength(1.9).setY(.085);
   segment(world, iron, from, to, .082);
-  const cable = segment(world, light(color, { transparent: true, opacity: .89 }), from.clone().setY(.16), to.clone().setY(.16), .045);
-  const current = model(world, new T.SphereGeometry(.12, 12, 8), active, from);
+  const cable = segment(world, light(color, { transparent: true, opacity: .69 }), from.clone().setY(.16), to.clone().setY(.16), .055);
+  const currentCore = light(new T.Color(color).lerp(new T.Color(0xfff8df), .78));
+  const currentHalo = light(color, { transparent: true, opacity: .46, blending: T.AdditiveBlending, depthWrite: false });
+  const direction = to.clone().sub(from);
+  const travelTime = 500 + direction.length() * 145;
+  direction.normalize();
+  const currents = Array.from({ length: 2 }, () => {
+    const pulse = group(world);
+    pulse.quaternion.setFromUnitVectors(yAxis, direction);
+    model(pulse, currentShape, currentCore, point(0, .13, 0)).scale.set(.116, .35, .116);
+    model(pulse, currentShape, currentHalo, point(0, -.13, 0)).scale.set(.20, .64, .20);
+    return pulse;
+  });
   const wave = model(world, new T.RingGeometry(.93, 1, 48), light(color, { opacity: 0, transparent: true, depthWrite: false, side: T.DoubleSide }), point(x, .69, z));
   wave.rotation.x = -Math.PI / 2;
   const burst = new T.PointLight(color, 0, 6);
   burst.position.copy(at);
   world.add(burst);
-  return { core, indicator, enamel, active, cable, current, from, to, wave, burst };
+  return { core, indicator, enamel, active, cable, currents, from, to, travelTime, wave, burst };
 }
 
 function environment(world) {
@@ -272,12 +290,23 @@ export async function createScene(canvas) {
   fill.position.set(6, 8, 11);
   world.add(sun, fill, new T.HemisphereLight(0xbde2e4, 0x45535d, 1.46));
   const { pad, pickables } = deck(world);
-  const rocket = makeRocket(world, mark);
+  const rocketRoot = group(world);
+  const rocket = makeRocket(rocketRoot, mark);
+  for (const mesh of rocket.pickables) {
+    mesh.userData.rocket = true;
+    pickables.push(mesh);
+  }
   const departure = model(world, new T.RingGeometry(.93, 1, 72), light(0xffc478, { transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide }), point(0, .13, 0));
   departure.rotation.x = -Math.PI / 2;
-  const panels = mirrors.map((entry, index) => mirror(world, entry, index));
+  const panels = mirrors.map((entry, index) => {
+    const root = group(world);
+    return { root, ...mirror(root, entry, index) };
+  });
   panels.forEach(panel => pickables.push(...panel.pickables));
-  const outputs = stations.map(entry => receiver(world, entry));
+  const outputs = stations.map(entry => {
+    const root = group(world);
+    return { root, ...receiver(root, entry) };
+  });
 
   const emitter = new T.Group();
   emitter.position.set(source.x, 0, source.z);
@@ -330,6 +359,52 @@ export async function createScene(canvas) {
   let boxHeight = 0;
   let lastBeam;
   let lastShadow = -Infinity;
+  let rocketWasTilting = false;
+  const lessonObjects = { source: emitter, mirror: panels[0].root, station: outputs[0].root, rocket: rocketRoot };
+  const lessonBackground = new T.Color(0x424242);
+  const grayMaterials = new WeakMap();
+
+  function gray(material) {
+    if (!grayMaterials.has(material)) {
+      const faded = material.clone();
+      if (faded.blending === T.AdditiveBlending) faded.blending = T.NormalBlending;
+      faded.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace('#include <colorspace_fragment>', `
+          #include <colorspace_fragment>
+          float luma = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          gl_FragColor.rgb = vec3(mix(luma, 0.47, 0.42));
+        `);
+      };
+      grayMaterials.set(material, faded);
+    }
+    return grayMaterials.get(material);
+  }
+
+  function renderLesson(lesson) {
+    const focus = lessonObjects[lesson];
+    const original = [];
+    const background = world.background;
+    const guideVisible = guide.visible;
+    // Keep silhouettes and occlusion from the live scene while drawing its surroundings in gray.
+    function mute(object) {
+      if (!object.visible || object === focus || (lesson === 'source' && object === beamSegments[0])) return;
+      if (object.material) {
+        original.push([object, object.material]);
+        object.material = gray(object.material);
+      }
+      for (const child of object.children) mute(child);
+    }
+    guide.visible = false;
+    world.background = lessonBackground;
+    try {
+      mute(world);
+      renderer.render(world, camera);
+    } finally {
+      for (const [object, material] of original) object.material = material;
+      world.background = background;
+      guide.visible = guideVisible;
+    }
+  }
 
   return {
     guide(index) {
@@ -340,15 +415,15 @@ export async function createScene(canvas) {
       guide.geometry = new T.BufferGeometry().setFromPoints([source, ...route.map(id => mirrors[id].at), at]);
       guide.computeLineDistances();
     },
-    render({ width, height, view, time, angles, selected, beam, packet: signal, stored, flight: elapsed, pilot, reduced, atPad, updateShadow }) {
+    render({ width, height, view, time, angles, selected, beam, packet: signal, stored, flight: elapsed, pilot, reduced, atPad, updateShadow, lesson, rock, heat }) {
       const still = reduced && !atPad && elapsed >= reducedLaunchDuration;
       const flight = still ? launchDuration : elapsed;
       const ratio = width / height;
       let span = Math.max(17, 26.4 / ratio) / (2 * view.zoom);
       let azimuth = view.azimuth;
       let elevation = view.elevation;
-      const pose = rocket.draw(flight, reduced && !still, time);
-      subject.set(view.x, 1.08, view.z);
+      const pose = rocket.draw(flight, reduced && !still, time, rock, view.azimuth, heat);
+      subject.set(view.x, view.y ?? 1.08, view.z);
       const cinematic = flight >= 0 && !atPad && (!reduced || still);
       if (cinematic && !space) space = makeSpace(camera, mark);
       sky.visible = cinematic && flight > 2700;
@@ -465,8 +540,16 @@ export async function createScene(canvas) {
         output.core.material = lit ? output.active : output.enamel;
         output.indicator.material = charged ? output.active : output.enamel;
         output.cable.visible = charged;
-        output.current.visible = charged && age < 640 && !reduced;
-        if (output.current.visible) output.current.position.copy(output.from).lerp(output.to, age / 640).setY(.21);
+        for (let pulseIndex = 0; pulseIndex < output.currents.length; pulseIndex += 1) {
+          const pulse = output.currents[pulseIndex];
+          const phase = age / output.travelTime - pulseIndex * .5;
+          pulse.visible = charged && phase >= 0 && !reduced && !lesson;
+          if (!pulse.visible) continue;
+          const progress = phase % 1;
+          const edge = Math.min(1, progress * 10, (1 - progress) * 10);
+          pulse.position.copy(output.from).lerp(output.to, progress).setY(.26);
+          pulse.scale.setScalar(edge);
+        }
         output.wave.visible = charged && age < 660 && !reduced;
         if (output.wave.visible) {
           const rest = 1 - age / 660;
@@ -476,11 +559,14 @@ export async function createScene(canvas) {
         output.burst.intensity = charged ? Math.max(0, 1 - age / (reduced ? 290 : 690)) ** 2 * (reduced ? 13 : 33) : 0;
       });
       pad.material.color.setHex(all ? 0xffce84 : 0xadb3a0);
-      if (updateShadow || (flight >= 0 && flight < 3200 && time - lastShadow > 88)) {
+      const rocketTilts = Boolean(rock && (rock.x || rock.y));
+      if (updateShadow || (rocketWasTilting && !rocketTilts) || ((rocketTilts || (flight >= 0 && flight < 3200)) && time - lastShadow > 88)) {
         renderer.shadowMap.needsUpdate = true;
         lastShadow = time;
       }
-      renderer.render(world, camera);
+      rocketWasTilting = rocketTilts;
+      if (lesson) renderLesson(lesson);
+      else renderer.render(world, camera);
       if (planet && flight >= launchDuration) {
         return {
           x: width / 2 + planet.position.x * height / (2 * span),
@@ -495,6 +581,9 @@ export async function createScene(canvas) {
       projection.project(camera);
       return { x: (projection.x + 1) * boxWidth / 2, y: (1 - projection.y) * boxHeight / 2 };
     },
+    rocketTop() {
+      return this.project(rocket.top(vector), 0);
+    },
     zoomAnchor(x, y) {
       cursor.set(x * 2 - 1, 1 - y * 2);
       raycaster.setFromCamera(cursor, camera);
@@ -503,7 +592,8 @@ export async function createScene(canvas) {
     pick(x, y) {
       cursor.set(x / boxWidth * 2 - 1, 1 - y / boxHeight * 2);
       raycaster.setFromCamera(cursor, camera);
-      return raycaster.intersectObjects(pickables, false)[0]?.object.userData.mirror ?? -1;
+      const target = raycaster.intersectObjects(pickables, false)[0]?.object.userData;
+      return target?.rocket ? 'rocket' : target?.mirror ?? -1;
     },
   };
 }

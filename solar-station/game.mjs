@@ -5,20 +5,25 @@ const loading = get('loading');
 const radians = Math.PI / 180;
 const wrap = angle => Math.atan2(Math.sin(angle), Math.cos(angle));
 const achievement = { key: 'portfolio.games.solar-station.orbit.expiresAt', days: 30 };
+const lessonKey = 'portfolio.games.solar-station.lesson.v1';
+const rocketTiltLimit = .16;
+const pilotReactionMs = 1600;
+const rocketHeatDelay = 1000;
+const rocketCoolingMs = 1600;
 const aimKeys = {
   KeyW: [0, 1], KeyA: [-1, 0], KeyS: [0, -1], KeyD: [1, 0],
   ArrowUp: [0, 1], ArrowLeft: [-1, 0], ArrowDown: [0, -1], ArrowRight: [1, 0],
 };
 
 try {
-  const [optics, { createScene }, flight] = await Promise.all([import('./optics.mjs'), import('./scene.mjs'), import('./rocket.mjs')]);
+  const [optics, { createScene }, flight] = await Promise.all([import('./optics.mjs'), import('./scene.mjs?v=current'), import('./rocket.mjs?v=current')]);
   mount(optics, await createScene(get('canvas')), flight);
 } catch (error) {
   loading.textContent = 'Не удалось открыть площадку. Обновите страницу или попробуйте браузер с поддержкой WebGL 2.';
   console.error(error);
 }
 
-function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProgress, isCoded }, scene, { launchDuration, reducedLaunchDuration, pilotStart, pilotEnd, crewBlinkDelay }) {
+function mount({ source, mirrors, stations, initialAngles, mirrorLimit, trace, relayProgress, isCoded }, scene, { launchDuration, reducedLaunchDuration, pilotStart, pilotEnd, crewBlinkDelay }) {
   const stage = get('stage');
   const canvas = get('canvas');
   const live = get('status');
@@ -36,15 +41,40 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   const flipButton = get('flip');
   const returnButton = get('return');
   const sight = get('sight');
+  const lessonPanel = get('lesson-panel');
+  const lessonOpen = get('lesson-open');
+  const lessonTitle = get('lesson-title');
+  const lessonNext = get('lesson-next');
+  const lessonBack = get('lesson-back');
+  const rocketAction = get('rocket-action');
+  const rocketReaction = get('rocket-reaction');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const sound = soundboard(get('sound'), reduced);
   const touch = matchMedia('(pointer: coarse)');
   const degree = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 });
   const home = { azimuth: .36, elevation: .72, zoom: 1, x: 0, z: 0 };
   const view = { ...home };
+  const lessons = [
+    { id: 'source', title: 'Источник луча', copy: 'Источник посылает луч в первое зеркало. Оттуда луч пойдёт туда, куда направлено зеркало.', x: source.x + .55, y: 1.85, z: source.z + .2, zoom: 1.85 },
+    { id: 'mirror', title: 'Зеркало RACI', copy: 'Тяните зеркало в стороны, чтобы повернуть, или вверх и вниз, чтобы наклонить. Луч меняет направление вместе с ним.', x: mirrors[0].at.x, y: 2, z: mirrors[0].at.z, zoom: 1.8 },
+    { id: 'station', title: 'Станция SMART', copy: 'Выберите станцию в списке, чтобы увидеть её код — порядок зеркал. Когда луч дойдёт по этому маршруту, нажмите «Подать импульс» или пробел.', x: stations[0].at.x, y: 2.6, z: stations[0].at.z, zoom: 1.75 },
+    { id: 'rocket', title: 'Ракета «Цель»', copy: 'Станции заряжаются по одной. Когда все пять передадут заряд, ракета взлетит.', x: 0, y: 3.2, z: 0, zoom: 1.5 },
+  ];
+  const smart = stations[0];
+  const lessonRoute = { path: [source, ...smart.route.map(index => mirrors[index].at), smart.at], reflected: smart.route, station: -1 };
+  const lessonView = { ...home, y: 1.08 };
+  const lessonControls = [get('labels'), get('controls'), get('camera')];
+  let lessonIndex = -1;
+  let lessonFrom;
+  let lessonStart;
+  let previewAngles;
+  let previewBeam;
   const viewButtons = [...document.querySelectorAll('[data-view]')];
   const keys = new Map();
   const pilot = { x: 0, y: 0, vx: 0, vy: 0, time: 0, active: false };
+  const rock = { x: 0, y: 0, startX: 0, startY: 0, kick: 0, released: -Infinity, reacted: -Infinity, reactionStart: 0, anger: 0, angerAge: 0 };
+  const heat = { contact: null, at: null, started: 0, lastHeated: -Infinity, strength: 0, level: 0 };
+  let nextKick = 1;
   let fine = false;
   let lastKeyTime = 0;
   let angles = initialAngles();
@@ -59,6 +89,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   let drag;
   let frame = 0;
   let crewWake = 0;
+  let crewWakeAt = Infinity;
   let stageVisible = false;
   let virtual = 0;
   let lost = false;
@@ -109,6 +140,72 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   });
 
   let code = [];
+
+  function showLesson(index) {
+    const opening = lessonIndex < 0;
+    if (opening && (mode !== 'aiming' || shot || lost || drag)) return;
+    const lesson = lessons[index];
+    if (opening) {
+      Object.assign(lessonView, view);
+      lessonView.y = 1.08;
+      lessonControls.forEach(control => { control.inert = true; });
+      keys.clear();
+      hover(-1);
+      previewAngles = initialAngles();
+      previewBeam = trace(previewAngles);
+    }
+    releaseLessonDrag();
+    resetRock();
+    lessonFrom = { ...lessonView };
+    lessonStart = performance.now() + virtual;
+    lessonIndex = index;
+    document.body.dataset.tutorial = '';
+    stage.dataset.lesson = lesson.id;
+    labels[0].marker.toggleAttribute('data-lesson-focus', lesson.id === 'mirror');
+    labels[mirrors.length].marker.toggleAttribute('data-lesson-focus', lesson.id === 'station');
+    get('lesson-count').textContent = `Шаг ${index + 1} из ${lessons.length}`;
+    lessonTitle.textContent = lesson.title;
+    get('lesson-copy').textContent = lesson.copy;
+    get('lesson-route').hidden = lesson.id !== 'station';
+    get('lesson-keys').hidden = lesson.id !== 'mirror';
+    get('lesson-warning').hidden = lesson.id !== 'rocket';
+    lessonBack.disabled = index === 0;
+    lessonNext.textContent = index === lessons.length - 1 ? 'Начать игру' : 'Далее';
+    lessonPanel.hidden = false;
+    if (opening) lessonTitle.focus({ preventScroll: true });
+    else if (index === 0 && !lessonPanel.contains(document.activeElement)) lessonNext.focus({ preventScroll: true });
+    request();
+  }
+
+  function releaseLessonDrag() {
+    if (drag && canvas.hasPointerCapture(drag.id)) canvas.releasePointerCapture(drag.id);
+    drag = undefined;
+  }
+
+  function closeLesson() {
+    releaseLessonDrag();
+    resetRock();
+    lessonIndex = -1;
+    lessonPanel.hidden = true;
+    delete document.body.dataset.tutorial;
+    delete stage.dataset.lesson;
+    labels[0].marker.removeAttribute('data-lesson-focus');
+    labels[mirrors.length].marker.removeAttribute('data-lesson-focus');
+    lessonControls.forEach(control => { control.inert = false; });
+    try { localStorage.setItem(lessonKey, 'seen'); } catch { /* The guide can still be dismissed. */ }
+    shadow = true;
+    focusMirror(selected);
+    request();
+  }
+
+  function tiltLesson(yaw, pitch) {
+    const angle = previewAngles[0];
+    angle.yaw = wrap(angle.yaw + yaw);
+    angle.pitch = Math.max(-mirrorLimit, Math.min(mirrorLimit, angle.pitch + pitch));
+    previewBeam = trace(previewAngles);
+    shadow = true;
+    request();
+  }
 
   function showGuide() {
     guideButton.setAttribute('aria-pressed', String(guide));
@@ -286,6 +383,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     if (shot) showPulseProgress();
     else beamText.textContent = name ? `${name} · ${ready ? 'импульс готов' : stored[beam.station] >= 0 ? 'заряжена' : 'неполный код'}` : beam.blocker ? `Луч перекрыт · ${beam.blocker}` : last ? `После ${last} луч идёт мимо` : 'Луч вне зеркал';
     fireButton.disabled = Boolean(shot) || mode !== 'aiming';
+    lessonOpen.disabled = fireButton.disabled;
     flipButton.disabled = Boolean(shot) || mode !== 'aiming';
     fireButton.toggleAttribute('data-ready', ready && !shot && mode === 'aiming');
     fireText.textContent = shot ? 'Импульс в пути' : 'Подать импульс';
@@ -302,7 +400,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   }
 
   function fire() {
-    if (mode !== 'aiming' || shot || lost || drag?.mirror >= 0) return;
+    if (lessonIndex >= 0 || mode !== 'aiming' || shot || lost || drag?.mirror >= 0) return;
     sound.unlock();
     keys.clear();
     if (dirty) followBeam();
@@ -379,6 +477,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     shot = impact = undefined;
     if (dirty) followBeam();
     drag = undefined;
+    resetRock();
     stage.removeAttribute('data-sending');
     stage.removeAttribute('data-panning');
     stage.removeAttribute('data-orbiting');
@@ -400,6 +499,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     get('decoder').hidden = true;
     flipButton.hidden = true;
     fireButton.disabled = true;
+    lessonOpen.disabled = true;
     fireButton.removeAttribute('data-ready');
     fireText.textContent = 'Полный заряд';
     reset.disabled = false;
@@ -409,13 +509,14 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     request();
   }
 
-  function projectLabels(width, height) {
+  function projectLabels(width, height, zoom) {
     const occupied = [];
-    const order = [labels[selected], ...labels.filter((_, index) => index !== selected)];
+    const emphasis = lessonIndex === 1 ? 0 : lessonIndex === 2 ? mirrors.length : lessonIndex < 0 ? selected : -1;
+    const order = emphasis < 0 ? labels : [labels[emphasis], ...labels.filter((_, index) => index !== emphasis)];
     for (const { marker, at, name, station } of order) {
       let { x, y } = scene.project(at, station ? .92 : .99);
       const half = (width < 440 ? 3.2 : 3.7) * name.length + (station ? 12 : 14);
-      marker.hidden = view.zoom > 1.05 && marker !== labels[selected].marker && (x < -half || x > width + half || y < -16 || y > height + 16);
+      marker.hidden = zoom > 1.05 && marker !== labels[emphasis]?.marker && (x < -half || x > width + half || y < -16 || y > height + 16);
       if (marker.hidden) continue;
       x = Math.max(half + 4, Math.min(width - half - 4, x));
       const top = 38;
@@ -435,6 +536,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   function clearCrewWake() {
     clearTimeout(crewWake);
     crewWake = 0;
+    crewWakeAt = Infinity;
   }
 
   function syncCrewWake() {
@@ -443,15 +545,26 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   }
 
   function scheduleCrew(time) {
-    if (mode !== 'aiming' || reduced.matches || !stageVisible || document.hidden) {
+    if (reduced.matches || !stageVisible || document.hidden) {
       if (crewWake) clearCrewWake();
       return;
     }
-    const wait = crewBlinkDelay(time);
+    const wireWait = atPad && lessonIndex < 0 && stored.some(stamp => stamp >= 0) ? 22 : Infinity;
+    const blinkWait = mode === 'aiming' ? crewBlinkDelay(time) : Infinity;
+    const wait = Math.min(wireWait, blinkWait);
+    if (!Number.isFinite(wait)) {
+      if (crewWake) clearCrewWake();
+      return;
+    }
     if (!wait) request();
-    else if (!crewWake) {
+    else {
+      const wakeAt = performance.now() + wait;
+      if (wakeAt >= crewWakeAt) return;
+      clearCrewWake();
+      crewWakeAt = wakeAt;
       crewWake = setTimeout(() => {
         crewWake = 0;
+        crewWakeAt = Infinity;
         request();
       }, wait);
     }
@@ -472,6 +585,91 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     pilot.vy += ((pilot.active ? vertical * scale * .82 : 0) - pilot.vy) * response;
     pilot.x = Math.min(.37, Math.max(-.49, pilot.x + pilot.vx * elapsed));
     pilot.y = Math.min(.38, Math.max(-.25, pilot.y + pilot.vy * elapsed));
+  }
+
+  function canRock() {
+    return !lost && mode === 'aiming' && (lessonIndex < 0 || lessons[lessonIndex].id === 'rocket');
+  }
+
+  function resetRock() {
+    Object.assign(rock, { x: 0, y: 0, released: -Infinity, reacted: -Infinity, anger: 0 });
+    stage.removeAttribute('data-rocking');
+    rocketReaction.hidden = true;
+    shadow = true;
+  }
+
+  function annoyPilot(time) {
+    if (time - rock.reacted >= pilotReactionMs) rock.reactionStart = time;
+    rock.reacted = time;
+    request();
+  }
+
+  function settleRocket(kick = 0) {
+    const time = performance.now() + virtual;
+    Object.assign(rock, { startX: rock.x, startY: rock.y, kick, released: time });
+    if (kick) annoyPilot(time);
+    request();
+  }
+
+  function tapRocket() {
+    settleRocket(nextKick * .18);
+    nextKick *= -1;
+  }
+
+  function tiltRocket(x, y) {
+    const length = Math.hypot(x, y);
+    const scale = length > rocketTiltLimit ? rocketTiltLimit / length : 1;
+    rock.x = x * scale;
+    rock.y = y * scale;
+  }
+
+  function updateRock(time) {
+    rocketAction.hidden = !canRock();
+    if (rocketAction.hidden) return;
+    const seconds = Math.max(0, (time - rock.released) / 1000);
+    const returning = !reduced.matches && !drag?.rocket && seconds < 1.12;
+    if (returning) {
+      const falloff = Math.exp(-5.3 * seconds);
+      const swing = Math.sin(seconds * 19);
+      const spring = (Math.cos(seconds * 19) + .28 * swing) * falloff;
+      tiltRocket(rock.startX * spring + rock.kick * swing * falloff, rock.startY * spring);
+    } else if (reduced.matches || !drag?.rocket) {
+      rock.x = rock.y = 0;
+    }
+    const remaining = pilotReactionMs - (time - rock.reacted);
+    rock.angerAge = Math.max(0, time - rock.reactionStart);
+    rock.anger = remaining > 0 ? (reduced.matches ? 1 : Math.min(1, rock.angerAge / 160, remaining / 295)) : 0;
+    if (returning || remaining > 0) request();
+    return rock;
+  }
+
+  function clearHeat() {
+    Object.assign(heat, { contact: null, at: null, lastHeated: -Infinity, strength: 0, level: 0 });
+  }
+
+  function updateHeat(time) {
+    if (mode !== 'aiming' || lessonIndex >= 0) {
+      if (heat.contact !== null || heat.at) clearHeat();
+      return;
+    }
+    const hitting = beam.blocker === 'ракета';
+    if (hitting) {
+      heat.contact ??= time;
+      const age = time - heat.contact - rocketHeatDelay;
+      if (age >= 0) {
+        if (!heat.at) heat.started = heat.contact + rocketHeatDelay;
+        heat.at = beam.path.at(-1);
+        heat.strength = .24 + .76 * Math.min(1, age / 850);
+        heat.lastHeated = time;
+      }
+    } else {
+      heat.contact = null;
+    }
+    const cooling = Math.max(0, 1 - (time - heat.lastHeated) / rocketCoolingMs);
+    heat.level = heat.strength * cooling ** 2;
+    if (hitting || heat.level > 0) request();
+    if (heat.level > 0) return heat;
+    heat.at = null;
   }
 
   function draw(time) {
@@ -540,7 +738,37 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     pilotHint.hidden = !canPilot || touch.matches;
     if (mode === 'launching' && !reduced.matches) steer(time);
     if (stored.some(stamp => stamp >= 0 && time - stamp < (reduced.matches ? 294 : 690))) request();
-    const planet = scene.render({ width: stage.clientWidth, height: stage.clientHeight, view, time, angles, selected, beam, packet, stored, flight, pilot, reduced: reduced.matches, atPad, updateShadow: shadow });
+    const lesson = lessons[lessonIndex];
+    if (lesson) {
+      const progress = reduced.matches ? 1 : Math.max(0, Math.min(1, (time - lessonStart) / 370));
+      const ease = 1 - (1 - progress) ** 3;
+      for (const key of ['x', 'y', 'z', 'zoom', 'elevation']) {
+        const to = lesson[key] ?? home[key];
+        lessonView[key] = lessonFrom[key] + (to - lessonFrom[key]) * ease;
+      }
+      lessonView.azimuth = lessonFrom.azimuth + wrap(home.azimuth - lessonFrom.azimuth) * ease;
+      if (progress < 1) request();
+    }
+    const demo = lesson?.id === 'mirror';
+    const renderView = lesson ? lessonView : view;
+    const rocketPose = updateRock(time);
+    const rocketHeat = updateHeat(time);
+    const planet = scene.render({
+      width: stage.clientWidth, height: stage.clientHeight, view: renderView, time, angles: demo ? previewAngles : angles,
+      selected: demo ? 0 : selected, beam: demo ? previewBeam : lesson?.id === 'station' ? lessonRoute : beam, packet: lesson ? undefined : packet,
+      stored, flight, pilot, reduced: reduced.matches, atPad, updateShadow: shadow, lesson: lesson?.id, rock: rocketPose, heat: rocketHeat,
+    });
+    let reactionVisible = false;
+    if (rocketPose?.anger > 0) {
+      const { x, y } = scene.rocketTop();
+      if (x >= 0 && x <= stage.clientWidth && y >= -10 && y <= stage.clientHeight) {
+        const left = Math.min(stage.clientWidth - 46, x + 12);
+        rocketReaction.style.transform = `translate(${left}px, ${Math.max(7, y - 41)}px)`;
+        rocketReaction.style.opacity = Math.min(1, rocketPose.anger * 2.4);
+        reactionVisible = true;
+      }
+    }
+    rocketReaction.hidden = !reactionVisible;
     portfolioLink.hidden = !planet;
     if (planet) {
       portfolioLink.style.setProperty('--planet-x', `${planet.x}px`);
@@ -548,7 +776,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
       portfolioLink.style.setProperty('--planet-diameter', `${planet.diameter}px`);
     }
     shadow = false;
-    if (mode === 'aiming') projectLabels(stage.clientWidth, stage.clientHeight);
+    if (mode === 'aiming') projectLabels(stage.clientWidth, stage.clientHeight, renderView.zoom);
     scheduleCrew(time);
   }
 
@@ -566,6 +794,8 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     pilotHint.hidden = true;
     atPad = true;
     drag = undefined;
+    resetRock();
+    clearHeat();
     stage.removeAttribute('data-panning');
     stage.removeAttribute('data-orbiting');
     dirty = shadow = true;
@@ -611,6 +841,17 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     const element = event.target instanceof Element ? event.target : null;
     if (element?.closest('input, textarea, select, [contenteditable]')) return;
     const key = event.code || event.key;
+    if (lessonIndex >= 0) {
+      if (key === 'Escape') {
+        event.preventDefault();
+        closeLesson();
+      } else if (lessonIndex === 1 && Object.hasOwn(aimKeys, key)) {
+        event.preventDefault();
+        const [yaw, pitch] = aimKeys[key];
+        tiltLesson(yaw * 2.5 * radians, pitch * 2.5 * radians);
+      }
+      return;
+    }
     if (mode === 'launching' && !reduced.matches && Object.hasOwn(aimKeys, key)) {
       event.preventDefault();
       if (pilot.active && !event.repeat) {
@@ -683,6 +924,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     hovered = id;
     labels[hovered]?.marker.setAttribute('data-hover', '');
     canvas.toggleAttribute('data-mirror-hover', id >= 0);
+    canvas.toggleAttribute('data-rocket-hover', id === 'rocket');
   }
 
   function moveView(x, z) {
@@ -707,7 +949,7 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   }
 
   stage.addEventListener('wheel', event => {
-    if (!atPad || mode === 'launching' || event.ctrlKey || event.metaKey || !event.deltaY) return;
+    if (lessonIndex >= 0 || !atPad || mode === 'launching' || event.ctrlKey || event.metaKey || !event.deltaY) return;
     event.preventDefault();
     const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
     zoomBy(Math.exp(-Math.max(-450, Math.min(450, pixels)) * .0017), event);
@@ -715,26 +957,37 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   stage.addEventListener('contextmenu', event => {
     if (event.target === canvas || event.target.closest('[data-mirror]')) event.preventDefault();
   });
+  stage.addEventListener('touchmove', event => {
+    // End the touch gesture on the canvas so the next tap can activate a lesson button.
+    if (drag?.rocket || (lessonIndex === 1 && drag?.mirror === 0)) event.preventDefault();
+  }, { passive: false });
 
   stage.addEventListener('pointerdown', event => {
     const right = event.button === 2 && event.pointerType === 'mouse';
     if (!event.isPrimary || drag || (event.button !== 0 && !right) || !atPad || mode === 'launching') return;
     const marker = event.target.closest('[data-mirror]');
     if (!marker && event.target !== canvas) return;
-    const mirror = !right && mode === 'aiming' && !shot ? (marker ? Number(marker.dataset.mirror) : pick(event)) : -1;
+    const target = !right && mode === 'aiming' ? (marker ? Number(marker.dataset.mirror) : pick(event)) : -1;
+    const rocking = target === 'rocket' && canRock();
+    if (lessonIndex >= 0 && !rocking && (lessonIndex !== 1 || target !== 0)) return;
+    const mirror = !shot && typeof target === 'number' ? target : -1;
     keys.clear();
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, mirror, pan: right, moved: false };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, mirror, rocket: rocking, pan: right, moved: false };
     stage.toggleAttribute('data-panning', right);
-    stage.toggleAttribute('data-orbiting', !right && mirror < 0);
+    stage.toggleAttribute('data-orbiting', !rocking && !right && mirror < 0);
+    stage.toggleAttribute('data-rocking', rocking);
     (marker ?? canvas).setPointerCapture(event.pointerId);
-    if (mirror >= 0) {
+    if (lessonIndex < 0 && mirror >= 0) {
       focusMirror(mirror);
       if (event.pointerType === 'mouse') sound.unlock();
     }
   });
   stage.addEventListener('pointermove', event => {
     if (!drag) {
-      if (event.pointerType === 'mouse' && mode === 'aiming') hover(event.target === canvas ? pick(event) : -1);
+      if (event.pointerType === 'mouse' && mode === 'aiming' && (lessonIndex < 0 || canRock())) {
+        const target = event.target === canvas ? pick(event) : -1;
+        hover(lessonIndex < 0 || target === 'rocket' ? target : -1);
+      }
       return;
     }
     if (event.pointerId !== drag.id || mode === 'launching') return;
@@ -742,7 +995,12 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     const dy = event.clientY - drag.y;
     drag.moved ||= Math.hypot(dx, dy) >= 4;
     if (!drag.moved) return;
-    if (drag.pan) {
+    if (drag.rocket) {
+      if (!reduced.matches) tiltRocket(rock.x + dx * .0045, rock.y + dy * .0035);
+      annoyPilot(performance.now() + virtual);
+    } else if (lessonIndex === 1) {
+      tiltLesson(dx * .0088, -dy * .00465);
+    } else if (drag.pan) {
       const bounds = canvas.getBoundingClientRect();
       const start = scene.zoomAnchor((drag.x - bounds.left) / bounds.width, (drag.y - bounds.top) / bounds.height);
       if (start) {
@@ -764,14 +1022,18 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     drag.y = event.clientY;
   });
   stage.addEventListener('pointerup', event => {
-    if (event.pointerId === drag?.id && drag.mirror >= 0) sound.unlock();
+    if (event.pointerId !== drag?.id) return;
+    if (drag.rocket && !drag.moved) tapRocket();
+    if (lessonIndex < 0 && drag.mirror >= 0) sound.unlock();
   });
   stage.addEventListener('lostpointercapture', event => {
     if (event.pointerId !== drag?.id) return;
     if (drag.mirror >= 0 && drag.moved) shadow = true;
+    if (drag.rocket && drag.moved) settleRocket();
     drag = undefined;
     stage.removeAttribute('data-panning');
     stage.removeAttribute('data-orbiting');
+    stage.removeAttribute('data-rocking');
     request();
   });
   stage.addEventListener('pointerleave', () => hover(-1));
@@ -798,12 +1060,23 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
     request();
   });
   fireButton.addEventListener('click', fire);
+  rocketAction.addEventListener('click', () => {
+    if (canRock() && !drag) tapRocket();
+  });
   flipButton.addEventListener('click', flip);
   guideButton.addEventListener('click', () => {
     guide = !guide;
     showGuide();
     showCode();
   });
+  get('lesson-route').textContent = [...smart.route.map(id => mirrors[id].name), smart.name].join(' → ');
+  lessonOpen.addEventListener('click', () => showLesson(0));
+  lessonBack.addEventListener('click', () => showLesson(lessonIndex - 1));
+  lessonNext.addEventListener('click', () => {
+    if (lessonIndex < lessons.length - 1) showLesson(lessonIndex + 1);
+    else closeLesson();
+  });
+  get('lesson-skip').addEventListener('click', closeLesson);
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     lost = true;
@@ -821,6 +1094,9 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   });
   window.render_game_to_text = () => JSON.stringify({
     mode, view, atPad, selected: mirrors[selected].name,
+    rocket: { x: rock.x, y: rock.y, angry: rock.anger > 0 },
+    rocketHeat: { targeted: heat.contact !== null, level: heat.level },
+    tutorial: lessonIndex < 0 ? null : { step: lessons[lessonIndex].id, mirror: lessonIndex === 1 ? previewAngles[0] : null },
     pilot: pilot.active ? { x: pilot.x, y: pilot.y } : null,
     coordinates: 'Y up, X east, Z south, angles in radians',
     mirrors: mirrors.map(({ name, at }, index) => ({ name, at, ...angles[index] })),
@@ -843,7 +1119,10 @@ function mount({ mirrors, stations, initialAngles, mirrorLimit, trace, relayProg
   }).observe(stage);
   document.addEventListener('visibilitychange', syncCrewWake);
   reduced.addEventListener('change', syncCrewWake);
-  get('controls').hidden = get('camera').hidden = false;
+  get('controls').hidden = get('camera').hidden = lessonOpen.hidden = false;
   loading.hidden = true;
   restart();
+  let seen = false;
+  try { seen = localStorage.getItem(lessonKey) === 'seen'; } catch { /* Continue without saved progress. */ }
+  if (!seen) showLesson(0);
 }
