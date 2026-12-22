@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#221c34">
+  <meta name="description" content="Два уровня о трамвайной смене. Вскройте карты покера делегирования и довезите пассажиров до последней пересадки.">
+  <title>Последний трамвай · Бизнес-игра</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=16">
+  <script defer src="../game-content.js"></script>
+  <script defer src="../play-history.js"></script>
+  <script type="module" src="dispatch.mjs?v=16"></script>
+</head>
+<body data-game-id="last-tram">
+  <header class="mast wrap">
+    <a class="brand" href="./"><img src="icon.svg" width="32" height="32" alt="">Бизнес-игра</a>
+    <a class="catalog" href="../?tool=delegation-poker#catalog">Каталог игр <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap">
+    <div class="title-row">
+      <h1>Последний <span>трамвай</span></h1>
+      <div class="utilities">
+        <button type="button" class="quiet" id="sound" aria-label="Звук выключен" aria-pressed="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm13 0a4 4 0 0 1 0 6"/><path class="mute" d="m3 3 18 18"/></svg>
+        </button>
+        <details class="sound-options">
+          <summary class="quiet">Громкость</summary>
+          <div class="sound-panel">
+            <label for="volume">Громкость <output id="volume-value" for="volume">35%</output></label>
+            <input id="volume" type="range" min="0" max="100" value="35">
+            <label class="music-option"><input id="music" type="checkbox" checked> Фон станции</label>
+          </div>
+        </details>
+        <button type="button" class="quiet" id="help">Как играть</button>
+      </div>
+    </div>
+    <section class="arcade" data-play-area aria-label="Трамвайный двор">
+      <div class="scoreboard">
+        <div class="round"><span id="wave-label">Пробный рейс</span><strong id="objective">Ты диспетчер. Выбери путь вагону.</strong></div>
+        <div class="counter"><span>Довезли</span><strong id="score">0 <small>/ 88</small></strong></div>
+        <button type="button" class="pause" id="pause" aria-label="Пауза" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path id="pause-icon" d="M9 5v14m6-14v14"/></svg>
+        </button>
+      </div>
+      <div class="yard" id="yard">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div id="platform" class="platform">
+          <span><i aria-hidden="true"></i><b id="platform-name">Общий перрон</b></span>
+          <strong id="platform-state">Свободен</strong>
+        </div>
+        <div id="east-platform" class="platform east-platform" hidden>
+          <span><i aria-hidden="true"></i> Восточный перрон</span>
+          <strong id="east-state">Свободен</strong>
+        </div>
+        <div class="lanes">
+          <section class="lane lane-a" aria-label="Линия А">
+            <header><span class="line-mark" aria-hidden="true">А</span><div><h2>Линия А</h2><p id="a-owner">Твоя стрелка</p></div></header>
+            <p class="signal" id="a-signal">У стрелки</p>
+            <div class="switches" role="group" aria-label="Маршрут на линии А">
+              <button type="button" class="track local" data-line="A" data-route="local"><span><span class="route-label">Перрон</span> <kbd>1</kbd><small class="shared-state">Общий для А и Б</small></span><strong>+8</strong></button>
+              <button type="button" class="track express" data-line="A" data-route="express"><span>Объезд <kbd>2</kbd></span><strong>+4</strong></button>
+            </div>
+          </section>
+          <section class="lane lane-b" aria-label="Линия Б">
+            <header><span class="line-mark" aria-hidden="true">Б</span><div><h2>Линия Б</h2><p id="b-owner">Пульт Лены</p></div></header>
+            <p class="signal" id="b-signal">Ждём вагон</p>
+            <div class="switches" id="b-routes" role="group" aria-label="Маршрут на линии Б">
+              <button type="button" class="track local" data-line="B" data-route="local" disabled><span><span class="route-label">Перрон</span> <kbd>3</kbd><small class="shared-state">Общий для А и Б</small></span><strong>—</strong></button>
+              <button type="button" class="track express" data-line="B" data-route="express" disabled><span><span class="route-label">Объезд</span> <kbd>4</kbd><small class="shared-state" hidden></small></span><strong>—</strong></button>
+            </div>
+            <div class="switches lane-action" id="b-actions" hidden>
+              <button type="button" class="track" id="permit" hidden><span>Дать допуск <kbd>3</kbd></span><strong aria-hidden="true">↗</strong></button>
+              <button type="button" class="track" id="report" hidden><span>Спросить о рейсе <kbd>3</kbd></span></button>
+            </div>
+          </section>
+          <section class="lane lane-c" aria-label="Линия В" hidden>
+            <header><span class="line-mark" aria-hidden="true">В</span><div><h2>Линия В</h2><p>Твоя стрелка</p></div></header>
+            <p class="signal" id="c-signal">Ждём вагон</p>
+            <div class="switches" role="group" aria-label="Маршрут на линии В">
+              <button type="button" class="track local" data-line="C" data-route="local" disabled><span>Восточный <kbd>5</kbd><small class="shared-state">Общий для Б и В</small></span><strong>—</strong></button>
+              <button type="button" class="track express" data-line="C" data-route="express" disabled><span>Объезд <kbd>6</kbd></span><strong>—</strong></button>
+            </div>
+          </section>
+        </div>
+        <div class="interlude" id="interlude" hidden>
+          <div class="ticket">
+            <span class="ticket-stub" id="ticket-stub">Смена</span>
+            <h2 id="ticket-title"></h2>
+            <p id="ticket-copy"></p>
+            <div id="poker" hidden>
+              <fieldset id="rule">
+                <legend>Покер делегирования</legend>
+                <div class="rule-options" id="cards"></div>
+              </fieldset>
+              <div class="reveal" id="reveal" role="group" aria-label="Вскрытые карты" hidden>
+                <button type="button" class="vote" id="your-vote" aria-pressed="false"></button>
+                <button type="button" class="vote" id="lena-vote" aria-pressed="false"></button>
+              </div>
+              <p class="rule-copy" id="rule-copy" role="status"></p>
+            </div>
+            <div id="level-review" class="level-review" hidden>
+              <p id="achievement-progress" class="achievement-progress" hidden></p>
+              <section id="achievement" class="achievement" aria-labelledby="achievement-title" hidden>
+                <img id="achievement-medal" src="assets/last-stop-medal.webp" loading="lazy" width="72" height="72" alt="">
+                <div>
+                  <h3 id="achievement-title">До последней остановки</h3>
+                  <p id="achievement-storage"></p>
+                  <a id="achievement-history" href="../#achievements-title">Мои достижения</a>
+                </div>
+              </section>
+              <ul id="level-points"></ul>
+              <details id="trip-review">
+                <summary>По каждому рейсу</summary>
+                <ol id="trip-results"></ol>
+              </details>
+            </div>
+            <div class="ticket-actions">
+              <button type="button" id="continue" class="main-button">Вскрыть карты</button>
+              <button type="button" id="reconsider" class="reconsider" hidden>Выбрать заново</button>
+              <button type="button" id="next-stage" class="main-button next-stage" hidden>Уровень 2</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="yard-foot">
+        <div class="feedback" role="status" aria-atomic="true">
+          <p id="radio">На перроне ждут больше пассажиров.</p>
+          <p id="analysis">Обе верхние ветки ведут к нему. Объезды у линий свои.</p>
+        </div>
+      </div>
+    </section>
+    <p class="underboard">На клавиатуре <kbd>1</kbd>–<kbd>6</kbd> для маршрутов, <kbd>пробел</kbd> для паузы</p>
+    <details class="method" id="review" hidden>
+      <summary>Разбор действий</summary>
+      <ol class="review-list" id="review-list"></ol>
+    </details>
+    <details class="method" id="delegation">
+      <summary>Как устроен покер делегирования</summary>
+      <div class="method-body">
+        <p>Покер делегирования — практика из Management 3.0. Она помогает команде договориться, кто принимает конкретное решение, с кем советуется и когда рассказывает о результате.</p>
+        <p>Перед раундом вы с Леной вскрываете карты и договариваетесь, кто решает на линии Б. У Лены свой пульт, но перрон у двух линий общий. У договора есть граница: резервный вагон Лена выпускает только после твоего допуска.</p>
+        <h2>Семь уровней на примере линии Б</h2>
+        <ol>
+          <li><strong>Решаю и сообщаю.</strong> Ты выбираешь объезд и передаёшь команду Лене.</li>
+          <li><strong>Решаю и объясняю.</strong> Ты отправляешь её в объезд и объясняешь, что держишь перрон для более загруженного вагона.</li>
+          <li><strong>Советуюсь и решаю.</strong> Ты спрашиваешь Лену о её рейсе, затем выбираешь путь сам.</li>
+          <li><strong>Решаем вместе.</strong> Вы сверяете ожидающие рейсы и договариваетесь о маршрутах.</li>
+          <li><strong>Советую, команда решает.</strong> Ты предлагаешь объезд. Лена выбирает, учесть совет или поехать к перрону.</li>
+          <li><strong>Команда решает, я узнаю после.</strong> Лена отправляет вагон сама. Нажми «Спросить о рейсе», чтобы узнать её решение и результат.</li>
+          <li><strong>Полностью передаю решение.</strong> Лена ведёт линию по согласованным правилам. Тебе не нужен отчёт по каждому рейсу.</li>
+        </ol>
+        <h2>Как провести сессию</h2>
+        <p>Выберите повторяющееся решение. Пусть каждый тайно выберет уровень от 1 до 7, затем откройте карты одновременно. Попросите участников с крайними значениями объяснить выбор. Если при обсуждении выяснятся разные условия, уточните их и переголосуйте. Запишите, кто решает, где заканчиваются полномочия и когда команда пересмотрит договорённость.</p>
+        <p>Например, дежурный инженер сам откатывает релиз при росте ошибок и сообщает об этом в канале инцидента. Если откат затронет данные клиентов, он подключает ответственного за инцидент. В этом примере команда выбрала шестой уровень для обычного отката и отдельно оговорила исключение.</p>
+        <a href="#yard">Вернуться к игре ↑</a>
+      </div>
+    </details>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Проведи вагоны к пересадке</h2>
+    <p>Дождись сигнала «У стрелки» и выбери путь. Если перрон занят, нажми на него, чтобы поставить вагон в очередь. Он тронется сам. Пока ждёт, его можно перенаправить.</p>
+    <p>На втором уровне Северный перрон делят А и Б, Восточный — Б и В. Линия Б может уйти на любой из них.</p>
+    <p>Перед раундом выбери карту и вскройте её вместе с Леной. Уровень определяет, кто решает на линии Б. Резервный вагон под управлением Лены требует твоего допуска.</p>
+    <p>Клавиши <kbd>1</kbd> и <kbd>2</kbd> управляют линией А, <kbd>3</kbd> и <kbd>4</kbd> — линией Б, <kbd>5</kbd> и <kbd>6</kbd> — линией В. <kbd>3</kbd> также выдаёт допуск или запрашивает отчёт. Пробел ставит игру на паузу.</p>
+    <button class="main-button" id="close-guide" type="button">К игре</button>
+  </dialog>
+  <audio id="background-music" src="assets/cat-at-the-terminal-legato.wav" preload="none" loop></audio>
+</body>
+</html>

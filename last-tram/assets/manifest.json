@@ -1,0 +1,55 @@
+{
+  "catalog-cover-4x3.webp": {
+    "title": "Вечерние рейсы",
+    "author": "OpenAI ImageGen",
+    "use": "Обложка «Последнего трамвая» для каталога игр."
+  },
+  "last-stop-medal.webp": {
+    "title": "До последней остановки",
+    "author": "OpenAI ImageGen",
+    "use": "Медаль за победу на обоих уровнях."
+  },
+  "cat-at-the-terminal-legato.wav": {
+    "title": "Кот на конечной",
+    "author": "Оригинальная музыка для «Последнего трамвая»",
+    "use": "Фоновая петля с более связными фразами и общим звучанием фортепиано."
+  },
+  "cat-at-the-terminal-soft.wav": {
+    "title": "Кот на конечной",
+    "author": "Оригинальная музыка для «Последнего трамвая»",
+    "use": "Тихая фоновая петля. Смягчённая версия третьего демо."
+  },
+  "tram-sprites.webp": {
+    "title": "Вечерние трамваи",
+    "author": "OpenAI ImageGen",
+    "source": "Три вагончика нарисованы для «Последнего трамвая».",
+    "use": "Три спрайта линий А, Б и В. Фары и эффекты движения отрисовываются отдельно."
+  },
+  "arcade-yard.webp": {
+    "title": "Сумерки в трамвайном дворе",
+    "author": "OpenAI ImageGen",
+    "source": "Иллюстрация сгенерирована для «Последнего трамвая».",
+    "use": "Фон аркадного прототипа. Рельсы, вагоны и объявления отрисовываются отдельно."
+  },
+  "rain.mp3": {
+    "title": "light rain in city.wav",
+    "author": "Walter_Odington",
+    "source": "https://freesound.org/people/Walter_Odington/sounds/26221/",
+    "license": "CC0-1.0",
+    "use": "Фоновый дождь. Публичная MP3-версия, повтор в проигрывателе."
+  },
+  "tram.mp3": {
+    "title": "tram5",
+    "author": "pfazga",
+    "source": "https://freesound.org/people/pfazga/sounds/771637/",
+    "license": "CC0-1.0",
+    "use": "Движение вагонов. Публичная MP3-версия."
+  },
+  "bell.mp3": {
+    "title": "Tram bell and car horn",
+    "author": "ana.conser",
+    "source": "https://freesound.org/people/ana.conser/sounds/853102/",
+    "license": "CC0-1.0",
+    "use": "Отправление последнего рейса. В игре звучит начало публичной MP3-версии."
+  }
+}

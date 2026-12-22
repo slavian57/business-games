@@ -1,5 +1,10 @@
 {
   "tools": {
+    "delegation-poker": {
+      "name": "Покер делегирования",
+      "description": "Семь уровней полномочий и договорённости в команде",
+      "keywords": "delegation poker покер делегирования автономия согласование управление командой"
+    },
     "solar-station": {
       "name": "Пять инструментов управления",
       "description": "SMART, SBI, GROW, ADKAR и SCARF",
@@ -37,6 +42,22 @@
     }
   },
   "games": [
+    {
+      "id": "last-tram",
+      "tool": "delegation-poker",
+      "title": "Последний трамвай",
+      "mode": "Одиночная аркада · два уровня",
+      "summary": "Довезите пассажиров до последней пересадки. Перед рейсами вскройте карты с Леной и решите, кто будет вести её линию. Пока вагоны подходят, распределите их между общими перронами.",
+      "keywords": "трамвай стрелка диспетчер пересадка аркада полномочия",
+      "url": "./last-tram/",
+      "cover": "./last-tram/assets/catalog-cover-4x3.webp",
+      "roles": [
+        "team-lead",
+        "project-manager",
+        "operations",
+        "student"
+      ]
+    },
     {
       "id": "solar-station",
       "tool": "solar-station",
@@ -160,6 +181,13 @@
     "personal": "Для личных целей"
   },
   "achievements": [
+    {
+      "game": "last-tram",
+      "key": "portfolio.games.last-tram.last-stop.expiresAt",
+      "title": "До последней остановки",
+      "description": "Достигните цели по пассажирам на обоих уровнях «Последнего трамвая».",
+      "image": "./last-tram/assets/last-stop-medal.webp"
+    },
     {
       "game": "solar-station",
       "key": "portfolio.games.solar-station.orbit.expiresAt",
